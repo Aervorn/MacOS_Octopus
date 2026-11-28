@@ -4,26 +4,28 @@
     <title>Octopus</title>
     <link>https://github.com/Aervorn/MacOS_Octopus</link>
     <item>
-      <title>Octopus 1.0.0</title>
-      <pubDate>Sat, 28 Nov 2026 09:37:51 +0000</pubDate>
-      <sparkle:version>5</sparkle:version>
-      <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
+      <title>Octopus 1.1.0</title>
+      <pubDate>Sat, 28 Nov 2026 14:27:26 +0000</pubDate>
+      <sparkle:version>6</sparkle:version>
+      <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li><b>A new version of Octopus</b>, rewritten with <a href="https://tauri.app">Tauri</a> (Rust and React): redesigned interface, Light, Black and Abyssal themes, sidebar colored by category.</li>
-<li>Disk explorer: a new native scan, much faster, as rings or rectangles, with the largest files, old and large files, and development artifacts.</li>
-<li>Network: Wi-Fi (signal, band, channel), live throughput, speed test, and local network devices with their names, services and vendors.</li>
-<li>Homebrew: a detailed sheet for each package, clearer exclusions, apps handed over to Homebrew in batches.</li>
-<li>System status: network throughput chart and shortcuts to the related tools. Startup items: one-click filters.</li>
-<li>SSH keys: address and user name checks in the host editor.</li>
-<li>Updates: a banner announces new versions, installed and relaunched in one click. Your preferences from the previous version carry over.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li><b>Nouvelle version d'Octopus</b>, réécrite avec <a href="https://tauri.app">Tauri</a> (Rust et React) : interface redessinée, thèmes Clair, Noir et Abyssal, barre latérale colorée par catégorie.</li>
-<li>Explorer le disque : nouvelle analyse native, bien plus rapide, en anneaux ou en rectangles, avec les plus gros fichiers, les fichiers anciens et volumineux, et les artefacts de développement.</li>
-<li>Réseau : Wi-Fi (signal, bande, canal), débit en direct, test de débit, et appareils du réseau local avec leurs noms, services et fabricants.</li>
-<li>Homebrew : fiche détaillée de chaque paquet, exclusions plus lisibles, apps confiées à Homebrew par lots.</li>
-<li>État du système : graphique du débit réseau et raccourcis vers les outils liés. Éléments de démarrage : filtres en un clic.</li>
-<li>Clés SSH : vérification des adresses et des noms d'utilisateur dans l'éditeur d'hôtes.</li>
-<li>Mises à jour : un bandeau annonce les nouvelles versions, installées et relancées en un clic. Tes préférences de la version précédente sont reprises.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.0.0/Octopus-1.0.0.dmg" type="application/octet-stream" sparkle:edSignature="HP4uCllNH333vGoc4b2z78XK/AQBI2+QZ2J0cHaV1rJuwVvgUWRRLmsIgFoGfYzGTtagx2BNF7+BiHR8xwaSAA==" length="13421035" />
+      <description><![CDATA[<ul><li><b>Menu bar and notifications</b>: Octopus monitors Homebrew and Mole updates, disk space, security, cleanup, new startup items and macOS updates in the background, each at its own frequency, and notifies you. Options to keep it in the menu bar (no Dock icon), open it at login and not disturb you at night.</li>
+<li>"About Octopus" window brought back from the Swift version: version, Mole, credits and links. Open it from the Octopus menu or from Settings.</li>
+<li>App menu in French or English, following the chosen language, with "Settings…" (⌘,).</li>
+<li>The window keeps its size and position between launches.</li>
+<li>Home and System status: health status, memory pressure and battery condition are translated.</li>
+<li>System status in terminal mode: the display no longer scrolls in a loop (the terminal got the wrong size).</li>
+<li>Hidden settings: cards spread across balanced columns, the page fits better on small screens.</li>
+<li>Time Machine snapshots: clearer action bar, no useless buttons when there is nothing to delete.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li><b>Barre des menus et notifications</b> : Octopus surveille en arrière-plan les mises à jour Homebrew et Mole, l'espace disque, la sécurité, le nettoyage, les nouveaux éléments de démarrage et les mises à jour de macOS, chacun avec sa fréquence, et te prévient par une notification. Option pour le garder dans la barre des menus (sans icône dans le Dock), l'ouvrir à la connexion et ne pas te déranger la nuit.</li>
+<li>Fenêtre « À propos d'Octopus » reprise de la version Swift : version, Mole, crédits et liens. Elle s'ouvre depuis le menu Octopus ou les réglages.</li>
+<li>Menu de l'app en français ou en anglais, selon la langue choisie, avec « Réglages… » (⌘,).</li>
+<li>La fenêtre retrouve sa taille et sa position au relancement.</li>
+<li>Accueil et État du système : l'état de santé, la pression mémoire et l'état de la batterie sont traduits.</li>
+<li>État du système en mode terminal : l'affichage ne défile plus en boucle (le terminal recevait une mauvaise taille).</li>
+<li>Réglages cachés : cartes réparties en colonnes équilibrées, la page tient mieux sur un petit écran.</li>
+<li>Instantanés Time Machine : barre d'actions plus claire, sans boutons inutiles quand il n'y a rien à supprimer.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.1.0/Octopus-1.1.0.dmg" type="application/octet-stream" sparkle:edSignature="eAS+3iCMgr1czwj34TjvjfXqn8hQg455RZT/1CDK4R/jEvHKQ1DqcDP4aivyUJKIWYpErvVuAJkTuu10UdG4CQ==" length="14718698" />
     </item>
   </channel>
 </rss>
