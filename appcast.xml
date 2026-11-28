@@ -4,28 +4,18 @@
     <title>Octopus</title>
     <link>https://github.com/Aervorn/MacOS_Octopus</link>
     <item>
-      <title>Octopus 1.1.0</title>
-      <pubDate>Sat, 28 Nov 2026 14:27:26 +0000</pubDate>
-      <sparkle:version>6</sparkle:version>
-      <sparkle:shortVersionString>1.1.0</sparkle:shortVersionString>
+      <title>Octopus 1.1.1</title>
+      <pubDate>Sat, 28 Nov 2026 16:19:53 +0000</pubDate>
+      <sparkle:version>7</sparkle:version>
+      <sparkle:shortVersionString>1.1.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li><b>Menu bar and notifications</b>: Octopus monitors Homebrew and Mole updates, disk space, security, cleanup, new startup items and macOS updates in the background, each at its own frequency, and notifies you. Options to keep it in the menu bar (no Dock icon), open it at login and not disturb you at night.</li>
-<li>"About Octopus" window brought back from the Swift version: version, Mole, credits and links. Open it from the Octopus menu or from Settings.</li>
-<li>App menu in French or English, following the chosen language, with "Settings…" (⌘,).</li>
-<li>The window keeps its size and position between launches.</li>
-<li>Home and System status: health status, memory pressure and battery condition are translated.</li>
-<li>System status in terminal mode: the display no longer scrolls in a loop (the terminal got the wrong size).</li>
-<li>Hidden settings: cards spread across balanced columns, the page fits better on small screens.</li>
-<li>Time Machine snapshots: clearer action bar, no useless buttons when there is nothing to delete.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li><b>Barre des menus et notifications</b> : Octopus surveille en arrière-plan les mises à jour Homebrew et Mole, l'espace disque, la sécurité, le nettoyage, les nouveaux éléments de démarrage et les mises à jour de macOS, chacun avec sa fréquence, et te prévient par une notification. Option pour le garder dans la barre des menus (sans icône dans le Dock), l'ouvrir à la connexion et ne pas te déranger la nuit.</li>
-<li>Fenêtre « À propos d'Octopus » reprise de la version Swift : version, Mole, crédits et liens. Elle s'ouvre depuis le menu Octopus ou les réglages.</li>
-<li>Menu de l'app en français ou en anglais, selon la langue choisie, avec « Réglages… » (⌘,).</li>
-<li>La fenêtre retrouve sa taille et sa position au relancement.</li>
-<li>Accueil et État du système : l'état de santé, la pression mémoire et l'état de la batterie sont traduits.</li>
-<li>État du système en mode terminal : l'affichage ne défile plus en boucle (le terminal recevait une mauvaise taille).</li>
-<li>Réglages cachés : cartes réparties en colonnes équilibrées, la page tient mieux sur un petit écran.</li>
-<li>Instantanés Time Machine : barre d'actions plus claire, sans boutons inutiles quand il n'y a rien à supprimer.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.1.0/Octopus-1.1.0.dmg" type="application/octet-stream" sparkle:edSignature="eAS+3iCMgr1czwj34TjvjfXqn8hQg455RZT/1CDK4R/jEvHKQ1DqcDP4aivyUJKIWYpErvVuAJkTuu10UdG4CQ==" length="14718698" />
+      <description><![CDATA[<ul><li><b>Startup items</b>: new <b>Login items</b> tab, with the apps that open at login, the ones "Login Items" checks in Optimize. Apps that can't be found (leftovers from uninstalled apps) are flagged and can be removed from the list, even when several share the same name.</li>
+<li>Text fields: no more automatic capitalization or correction in searches, host names or paths.</li>
+<li>Menu bar: Settings explain why Octopus may quit along with its window (an app that quits apps without windows) and how to avoid it.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li><b>Éléments de démarrage</b> : nouvel onglet <b>Ouverture de session</b>, avec les apps ouvertes à l'ouverture de session, celles que contrôle « Login Items » dans Optimiser. Les apps introuvables (restes d'apps désinstallées) sont signalées et se retirent de la liste, même quand plusieurs portent le même nom.</li>
+<li>Champs de texte : plus de majuscule ni de correction automatiques dans les recherches, noms d'hôtes ou chemins.</li>
+<li>Barre des menus : les réglages expliquent pourquoi Octopus peut se fermer avec sa fenêtre (une app qui quitte les apps sans fenêtre) et comment l'éviter.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.1.1/Octopus-1.1.1.dmg" type="application/octet-stream" sparkle:edSignature="3eM7f+CCNC4SKDzeI3dTqxc/4IMJo/pYbghlgdTmM6Q1r3ixfKL9rIZdVbqJsBZOPgIkHlVyC660McNA+r8kAw==" length="14819580" />
     </item>
   </channel>
 </rss>
