@@ -167,6 +167,30 @@ pub fn run_checks(app: &AppHandle, force: bool) {
     refresh_tray(app);
 }
 
+/// L'outil Homebrew vient de lire `brew outdated` (ou les exclusions ont changé) : le résultat
+/// de la surveillance suit, pour que le menu ne montre pas des mises à jour déjà faites. Ce que
+/// la page affiche est tenu pour vu : pas de notification pour cette liste.
+pub fn sync_homebrew(app: &AppHandle, outdated: &[crate::tools::homebrew::Outdated]) {
+    let monitor = app.state::<Monitor>();
+    if monitor.settings().check("homebrew").is_none() {
+        return;
+    }
+    monitor.update(|s| {
+        match checks::homebrew_finding(outdated.to_vec(), &s.runtime.brew_excluded) {
+            Some(finding) => {
+                s.runtime.notified.insert("homebrew".into(), finding.fingerprint.clone());
+                s.runtime.findings.insert("homebrew".into(), finding);
+            }
+            None => {
+                s.runtime.findings.remove("homebrew");
+                s.runtime.notified.remove("homebrew");
+            }
+        }
+    });
+    notify_page(app);
+    refresh_tray(app);
+}
+
 /// Lance une passe complète sur un fil à part (menu « Vérifier maintenant », réglages).
 pub fn check_now(app: &AppHandle) {
     let app = app.clone();

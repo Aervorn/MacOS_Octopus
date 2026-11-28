@@ -37,16 +37,19 @@ fn homebrew_updates(excluded: &[String]) -> Result<Option<Finding>, String> {
     let _ = homebrew::run(&brew, &["update", "--quiet"]);
     let out = homebrew::run(&brew, &["outdated", "--json=v2"]).map_err(|e| e.to_string())?;
     let json = homebrew::json_in(&out.stdout).ok_or("réponse de brew illisible")?;
-    let mut outdated: Vec<_> = homebrew::parse_outdated(&json)
-        .into_iter()
-        .filter(|o| !o.pinned && !excluded.contains(&o.id))
-        .collect();
+    Ok(homebrew_finding(homebrew::parse_outdated(&json), excluded))
+}
+
+/// Résultat à partir d'une liste `brew outdated` : partagé avec l'outil Homebrew, qui le remet
+/// à jour à chaque lecture (sinon le menu garderait des mises à jour déjà faites).
+pub fn homebrew_finding(outdated: Vec<homebrew::Outdated>, excluded: &[String]) -> Option<Finding> {
+    let mut outdated: Vec<_> = outdated.into_iter().filter(|o| !o.pinned && !excluded.contains(&o.id)).collect();
     if outdated.is_empty() {
-        return Ok(None);
+        return None;
     }
     outdated.sort_by(|a, b| a.name.cmp(&b.name));
     let fingerprint = outdated.iter().map(|o| format!("{}@{}", o.id, o.available)).collect::<Vec<_>>().join(",");
-    Ok(Some(finding("homebrew", "homebrew", outdated.into_iter().map(|o| o.name).collect(), None, fingerprint)))
+    Some(finding("homebrew", "homebrew", outdated.into_iter().map(|o| o.name).collect(), None, fingerprint))
 }
 
 /// Nouvelle version de Mole publiée sur GitHub.

@@ -415,9 +415,13 @@ fn brew_snapshot(cache: &State<'_, homebrew::BrewCache>) -> Result<homebrew::Cac
 }
 
 #[tauri::command]
-pub async fn brew_status(cache: State<'_, homebrew::BrewCache>) -> Result<homebrew::Status, String> {
+pub async fn brew_status(app: AppHandle, cache: State<'_, homebrew::BrewCache>) -> Result<homebrew::Status, String> {
     let status = blocking(|| Ok(homebrew::status())).await?;
     cache.0.lock().map_err(|e| e.to_string())?.status = status.clone();
+    // Le menu de la barre des menus suit ce que la page vient de lire
+    if status.brew_path.is_some() {
+        crate::monitor::sync_homebrew(&app, &status.outdated);
+    }
     Ok(status)
 }
 

@@ -150,6 +150,9 @@ From a 0.x version (the Swift version), the update to 1.0 installs as usual, and
 
 ## 📝 Changelog
 
+### 1.1.2
+- Menu bar: the number of Homebrew updates follows what the Homebrew tool shows. Updates made between two checks and packages excluded in the meantime no longer linger there.
+
 ### 1.1.1
 - **Startup items**: new **Login items** tab, with the apps that open at login, the ones "Login Items" checks in Optimize. Apps that can't be found (leftovers from uninstalled apps) are flagged and can be removed from the list, even when several share the same name.
 - Text fields: no more automatic capitalization or correction in searches, host names or paths.

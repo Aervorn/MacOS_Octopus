@@ -1,25 +1,12 @@
-# Xcode
-xcuserdata/
-*.hmap
-*.dSYM
-*.dSYM.zip
-
-# Swift Package Manager
-.build/
-
-# Fichiers générés par XcodeGen (`xcodegen generate`)
-Octopus.xcodeproj/
-Support/Info.plist
-
 # macOS
 .DS_Store
 
 # Builds
 build/
 dist/
-_to_delete/
-
-# App Tauri (branche tauri)
 node_modules/
 src-tauri/target/
 src-tauri/gen/
+
+# Fichiers à supprimer (le shell de Claude ne peut pas toujours effacer)
+_to_delete/

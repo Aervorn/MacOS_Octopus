@@ -56,8 +56,13 @@ pub fn monitor_set(app: AppHandle, settings: Settings) -> MonitorInfo {
 
 /// Paquets Homebrew exclus des mises à jour (réglage de la page).
 #[tauri::command]
-pub fn monitor_set_brew_excluded(monitor: State<'_, Monitor>, ids: Vec<String>) {
+pub fn monitor_set_brew_excluded(app: AppHandle, monitor: State<'_, Monitor>, cache: State<'_, crate::tools::homebrew::BrewCache>, ids: Vec<String>) {
     monitor.update(|s| s.runtime.brew_excluded = ids);
+    // Dernière liste lue par l'outil Homebrew, s'il a été ouvert : le menu suit les exclusions
+    let status = cache.0.lock().map(|c| c.status.clone()).ok();
+    if let Some(status) = status.filter(|s| s.brew_path.is_some()) {
+        super::sync_homebrew(&app, &status.outdated);
+    }
 }
 
 #[tauri::command]

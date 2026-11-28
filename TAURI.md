@@ -1,8 +1,9 @@
-# Octopus — app Tauri (branche `tauri`)
+# Octopus — app Tauri
 
-Nouvelle version d'Octopus en Tauri 2 + Rust + React + TypeScript. Elle vit à côté de l'app
-Swift (`Octopus/`), qui reste la version publiée jusqu'à la parité. Plan et analyse : doc
-« Octopus — Analyse et plan de migration vers Tauri 2 ».
+Octopus est écrit en Tauri 2 + Rust + React + TypeScript depuis la 1.0.0 (28/11/2026). L'app
+Swift s'est arrêtée à la 0.3.1 : son code a été retiré du dépôt (1.1.2) et reste accessible par le
+tag `swift-final`. Documentation
+complète : Trilium, « Développement / Octopus ».
 
 ## Lancer
 
@@ -21,11 +22,11 @@ Prérequis : Rust (`rustup target add aarch64-apple-darwin x86_64-apple-darwin`)
 | `src-tauri/src/` | Rust : commandes Tauri (`commands.rs`), processus et terminal (`sys/`), Mole (`mole/`), disque (`disk/`), outils natifs (`tools/`) |
 | `src/app/` | Coque : barre latérale, état global (zustand) |
 | `src/features/<outil>/` | Une vue par outil |
-| `src/ui/` | Composants partagés : `Ring`, `ToolHeader`, `SymbolIcon`, `ConfirmDialog` |
+| `src/ui/` | Composants partagés : `Card`, `Ring`, `AreaChart`, `Modal`, `Sheet`, `ConfirmDialog`, `ToolHeader`, `Icon` |
 | `src/terminal/` | Terminal intégré : xterm.js unique, session par outil |
 | `src/styles/tokens.css` | Thèmes (clair, noir, abyssal), couleurs de catégorie, typo, rayons |
 | `src/locales/` | Traductions (voir plus bas) |
-| `Octopus/Resources/mole-commands.json` | Catalogue des commandes de Mole, **partagé** avec l'app Swift |
+| `src-tauri/mole-commands.json` | Catalogue des commandes de Mole (embarqué à la compilation) |
 
 ## Règles
 
@@ -34,9 +35,7 @@ Prérequis : Rust (`rustup target add aarch64-apple-darwin x86_64-apple-darwin`)
   la ligne depuis le manifeste (`mole/command.rs`) et ignore toute option non déclarée.
 - Textes : `tr("Texte en français")`, la clé est le français, comme en Swift. Arguments :
   `tr("Mole {{0}}", version)`. L'interface tutoie.
-- Traductions anglaises : les textes repris de l'app Swift sont dans `src/locales/en.generated.json`
-  (régénéré par `npm run i18n` depuis les `.xcstrings`, ne pas modifier) ; les nouveaux textes
-  vont dans `src/locales/en.json`.
+- Traductions anglaises : toutes dans `src/locales/en.json` (clé = texte français).
 - Couleurs : uniquement via les variables de `tokens.css`, pour que les trois thèmes suivent.
 - Tests Rust : `cd src-tauri && cargo test`.
 
@@ -54,9 +53,10 @@ Prérequis : Rust (`rustup target add aarch64-apple-darwin x86_64-apple-darwin`)
 - [x] Compléments : Réseau (Wi-Fi via CoreWLAN + autorisation de localisation, test de débit, appareils du réseau local avec Bonjour et fabricants IEEE), raccourcis dans État du système et Éléments de démarrage
   - Appareils : depuis macOS 27, la table ARP IPv4 est vide pour une app compilée (même avec « Réseau local ») ; elle est lue avec les droits administrateur
 - [x] Étape 9 — mises à jour Tauri (bandeau, réglages), transition depuis Sparkle, reprise des préférences Swift, accès complet au disque, version 1.0.0, `scripts/release.sh`, README
-- [ ] Étape 10 — au-delà de la parité (sélecteurs natifs pour Mole, palette ⌘K, barre des menus, notifications)
+- [ ] Étape 10 — au-delà de la parité : barre des menus et notifications faites (1.1.0) ; restent les sélecteurs natifs pour Mole et la palette ⌘K
+- Ensuite : 1.1.1 (onglet Ouverture de session des éléments de démarrage, champs sans majuscule automatique), 1.1.2 (compteur Homebrew de la barre des menus)
 
-## Publier la 1.0.0 (une seule fois)
+## Publication de la 1.0.0 (faite le 28/11/2026, gardée pour mémoire)
 
 1. Outils : `brew install create-dmg`. `sign_update` (Sparkle) vient des anciens builds Swift (`build/spm`, ignoré par git et conservé par `remove-swift.sh`). La clé de mise à jour de Tauri est celle de Flux (`~/.tauri/flux-updater.key`), sa clé publique est déjà dans `src-tauri/tauri.conf.json`.
 2. `npm install` (met à jour package-lock.json avec les plugins de mise à jour ; le script utilise `npm ci`).
@@ -80,4 +80,4 @@ Les versions Swift installées lisent appcast.xml sur main : Sparkle y trouve la
 1. Version identique dans `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` et `package.json` ; `bundle.macOS.bundleVersion` +1 (Sparkle compare ce numéro).
 2. README.md et README.fr.md : fonctionnalités, et section « ### x.y.z » en tête de l'historique (notes de version et bandeau de mise à jour).
 3. Yohan lance `./scripts/release.sh`, puis : commit « Octopus x.y.z » + push (sans appcast.xml), `gh release create …` (DMG, .app.tar.gz, latest.json), puis commit « Appcast x.y.z » + push.
-4. Site web, une fois la release publiée : inchangé (src/data/octopus.ts).
+4. Site web, une fois la release publiée : src/data/octopus.ts (version, released, facts, points des sections).

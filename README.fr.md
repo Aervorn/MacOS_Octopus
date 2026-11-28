@@ -150,6 +150,9 @@ Depuis une version 0.x (version Swift), la mise à jour vers la 1.0 s'installe c
 
 ## 📝 Historique des versions
 
+### 1.1.2
+- Barre des menus : le nombre de mises à jour Homebrew suit ce qu'affiche l'outil Homebrew. Les mises à jour faites entre deux vérifications et les paquets exclus entre-temps n'y restent plus.
+
 ### 1.1.1
 - **Éléments de démarrage** : nouvel onglet **Ouverture de session**, avec les apps ouvertes à l'ouverture de session, celles que contrôle « Login Items » dans Optimiser. Les apps introuvables (restes d'apps désinstallées) sont signalées et se retirent de la liste, même quand plusieurs portent le même nom.
 - Champs de texte : plus de majuscule ni de correction automatiques dans les recherches, noms d'hôtes ou chemins.
