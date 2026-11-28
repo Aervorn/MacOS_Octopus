@@ -35,11 +35,18 @@ Octopus is available in English and French, following your Mac's language or the
   <img src="docs/screenshots/home_en.png" width="800" alt="Octopus home" />
 </p>
 
-| System status | Security checks |
+| System status | Disk explorer |
 |:---:|:---:|
-| <img src="docs/screenshots/system_en.png" width="400" alt="System status" /> | <img src="docs/screenshots/security_en.png" width="400" alt="Security checks" /> |
+| <img src="docs/screenshots/system_en.png" width="400" alt="System status" /> | <img src="docs/screenshots/disk_en.png" width="400" alt="Disk explorer" /> |
+| **Clean the disk** | **Security checks** |
+| <img src="docs/screenshots/disk-cleaner_en.png" width="400" alt="Clean the disk" /> | <img src="docs/screenshots/security_en.png" width="400" alt="Security checks" /> |
 | **Homebrew** | **SSH keys** |
 | <img src="docs/screenshots/homebrew_en.png" width="400" alt="Homebrew" /> | <img src="docs/screenshots/ssh_en.png" width="400" alt="SSH keys" /> |
+
+<p align="center">
+  <strong>Menu bar and notifications</strong><br />
+  <img src="docs/screenshots/notifications_en.png" width="800" alt="Menu bar and monitoring settings" />
+</p>
 
 ## ✨ Features
 

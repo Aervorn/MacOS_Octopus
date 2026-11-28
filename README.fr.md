@@ -35,11 +35,18 @@ Octopus est disponible en français et en anglais, selon la langue de ton Mac ou
   <img src="docs/screenshots/home_fr.png" width="800" alt="Accueil d'Octopus" />
 </p>
 
-| État du système | Vérifications de sécurité |
+| État du système | Explorer le disque |
 |:---:|:---:|
-| <img src="docs/screenshots/system_fr.png" width="400" alt="État du système" /> | <img src="docs/screenshots/security_fr.png" width="400" alt="Vérifications de sécurité" /> |
+| <img src="docs/screenshots/system_fr.png" width="400" alt="État du système" /> | <img src="docs/screenshots/disk_fr.png" width="400" alt="Explorer le disque" /> |
+| **Nettoyer le disque** | **Vérifications de sécurité** |
+| <img src="docs/screenshots/disk-cleaner_fr.png" width="400" alt="Nettoyer le disque" /> | <img src="docs/screenshots/security_fr.png" width="400" alt="Vérifications de sécurité" /> |
 | **Homebrew** | **Clés SSH** |
 | <img src="docs/screenshots/homebrew_fr.png" width="400" alt="Homebrew" /> | <img src="docs/screenshots/ssh_fr.png" width="400" alt="Clés SSH" /> |
+
+<p align="center">
+  <strong>Barre des menus et notifications</strong><br />
+  <img src="docs/screenshots/notifications_fr.png" width="800" alt="Réglages de la barre des menus et de la surveillance" />
+</p>
 
 ## ✨ Fonctionnalités
 
