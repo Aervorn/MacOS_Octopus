@@ -45,7 +45,7 @@ Octopus est disponible en français et en anglais, selon la langue de ton Mac ou
 
 ### 🏠 Accueil
 
-La santé du Mac, le disque et la mémoire en un coup d'œil, le résultat des vérifications de sécurité, la version de Mole installée (avec un bouton de mise à jour quand une nouvelle sort), l'état de l'accès complet au disque, et une tuile pour chaque outil.
+Le score de santé du Mac et ses anneaux (processeur, mémoire, sécurité, disque, batterie), les choses à faire (Mole à installer ou à mettre à jour, disque presque plein, points de sécurité, accès complet au disque), les dernières commandes lancées et un raccourci vers chaque outil.
 
 ### 🧹 Nettoyage (Mole)
 
@@ -59,14 +59,14 @@ La santé du Mac, le disque et la mémoire en un coup d'œil, le résultat des v
 
 - **Désinstaller des apps** (Mole) : une app et tous ses fichiers associés.
 - **Alléger les apps universelles** (Mole, Apple Silicon) : retire le code Intel.
-- **Apps par défaut** : quelle app ouvre quel type de fichier ou de lien, et la changer.
-- **Éléments de démarrage** : LaunchAgents et LaunchDaemons installés par des apps, avec leur signature ; les activer, désactiver ou afficher, plusieurs à la fois.
-- **Homebrew** : paquets à mettre à jour et mise à jour en un clic, formules et casks installés (avec l'icône de l'app de chaque cask), services, nettoyage et `autoremove`. Octopus détecte et répare aussi un cask bloqué sur « already an App at… ». Un paquet peut être exclu des mises à jour et réintégré à tout moment ; les apps qui se mettent à jour seules sont signalées et laissées de côté par « Tout mettre à jour ». La désinstallation peut aussi effacer les données de l'app (`--zap`), prévient avant de retirer une formule dont d'autres paquets ont besoin, et lance `autoremove` ensuite. Un onglet **Cohérence** repère les apps mises à jour sans Homebrew (pour les resynchroniser, ou les faire oublier à Homebrew sans toucher à l'app), les apps installées à la main qu'un cask pourrait gérer, et les apps en double.
+- **Apps par défaut** : quelle app ouvre quel type de fichier ou de lien, et la changer, pour un type ou plusieurs d'un coup. Des extensions peuvent être ajoutées à la liste.
+- **Éléments de démarrage** : LaunchAgents et LaunchDaemons installés par des apps, avec leur signature et leur état ; filtres en un clic (en cours, désactivés, à vérifier), activation, désactivation et mise à la Corbeille de plusieurs éléments à la fois, affichage du plist.
+- **Homebrew** : paquets à mettre à jour et mise à jour en un clic, formules et casks installés (avec l'icône de l'app de chaque cask), services, nettoyage et `autoremove`. Chaque paquet a sa fiche : versions, dépendances, paquets qui l'utilisent, taille sur le disque et remarques de Homebrew. Octopus détecte et répare aussi un cask bloqué sur « already an App at… ». Un paquet peut être exclu des mises à jour et réintégré à tout moment ; les apps qui se mettent à jour seules sont signalées et laissées de côté par « Tout mettre à jour ». La désinstallation peut aussi effacer les données de l'app (`--zap`), prévient avant de retirer une formule dont d'autres paquets ont besoin, et lance `autoremove` ensuite. Un onglet **Cohérence** repère les apps mises à jour sans Homebrew (pour les resynchroniser, ou les faire oublier à Homebrew sans toucher à l'app), les apps installées à la main qu'un cask pourrait gérer (à lui confier une par une ou par lots), et les apps en double.
 
 ### 📊 Système (Mole)
 
-- **État du système** : CPU, GPU, mémoire, disques, réseau, batterie et processus les plus gourmands, en direct.
-- **Explorer le disque** : les plus gros dossiers et fichiers du Mac ou d'un dossier, triables, avec affichage dans le Finder.
+- **État du système** : CPU, mémoire, disques, réseau, batterie et processus les plus gourmands, en direct et en graphiques, avec des raccourcis vers les outils liés.
+- **Explorer le disque** : une analyse native et rapide du Mac ou d'un dossier, en anneaux ou en rectangles, où l'on descend d'un clic ; avec les plus gros fichiers, les fichiers anciens et volumineux, les artefacts de développement, et la mise à la Corbeille.
 - **Optimiser** : rafraîchit les caches et services système, et lance les tâches d'entretien sans risque.
 - **Historique** : les opérations et suppressions récentes de Mole.
 
@@ -77,9 +77,9 @@ La santé du Mac, le disque et la mémoire en un coup d'œil, le résultat des v
 
 ### 🧰 Outils
 
-- **Clés SSH** : tes clés et celles de l'agent (1Password compris), les hôtes de `~/.ssh/config` avec un éditeur en formulaire, les hôtes connus, le test de connexion, et l'envoi d'une clé publique vers un hôte.
-- **Ports réseau** : quel processus écoute sur quel port, avec sa ligne de commande ; processus root compris, avec Touch ID.
-- **Réseau** : adresses, routeur, DNS et IP publique, diagnostic (ping, traceroute, résolution DNS, vidage du cache DNS) et éditeur du fichier `hosts`.
+- **Clés SSH** : tes clés et celles de l'agent (1Password compris), les hôtes de `~/.ssh/config` avec un éditeur en formulaire (options héritées, vérification des adresses), les hôtes connus, le test de connexion, et l'envoi d'une clé publique vers un hôte.
+- **Ports réseau** : quel processus écoute sur quel port, avec son icône et sa ligne de commande ; processus root compris, avec Touch ID.
+- **Réseau** : adresses, routeur, DNS et IP publique ; le Wi-Fi (signal, bande, canal, norme, débit de la liaison) ; le débit en direct de chaque interface ; un test de débit (outil `networkQuality` de macOS) ; les appareils du réseau local, avec leurs noms, leurs services Bonjour (imprimante, AirPlay, Home Assistant…) et leur fabricant ; le diagnostic (ping, traceroute, résolution DNS, vidage du cache DNS) et l'éditeur du fichier `hosts`.
 - **Réglages cachés** : options du Finder, des captures d'écran, du Dock et de maintenance, d'habitude accessibles seulement avec `defaults write`.
 
 ### ⚙️ Mole lui-même
@@ -88,11 +88,11 @@ Touch ID pour `sudo`, complétion du shell, et mises à jour de Mole : Octopus r
 
 ### 🎨 Interface
 
-Français ou anglais, mode clair, sombre ou automatique, sections de la barre latérale et en-têtes des outils colorés par catégorie, et terminal intégré ([SwiftTerm](https://github.com/migueldeicaza/SwiftTerm)) pour la sortie en couleurs de Mole et ses écrans au clavier.
+Français ou anglais ; thèmes Clair, Noir, Abyssal ou comme macOS ; sections de la barre latérale et en-têtes des outils colorés par catégorie ; terminal intégré ([xterm.js](https://xtermjs.org)) pour la sortie en couleurs de Mole et ses écrans au clavier.
 
 ## 🧩 Compatibilité
 
-**macOS 14 (Sonoma) ou plus récent**, sur Mac Apple Silicon et Intel. L'icône s'adapte aux styles d'icônes clair, sombre, transparent et teinté de macOS 26.
+**macOS 14 (Sonoma) ou plus récent**, sur Mac Apple Silicon et Intel.
 
 [Mole](https://github.com/tw93/Mole) est nécessaire pour les fonctions de nettoyage, de désinstallation d'apps et de système : Octopus peut l'installer pour toi. Les autres outils fonctionnent sans. Homebrew n'est nécessaire que pour la vue Homebrew.
 
@@ -100,8 +100,9 @@ Français ou anglais, mode clair, sombre ou automatique, sections de la barre la
 
 | Autorisation | Pourquoi | Quand |
 |---|---|---|
-| **Accès complet au disque** | Permet à Mole de nettoyer les dossiers protégés, et aux vérifications de sécurité de lire les journaux système. | Proposé au premier lancement ; possible plus tard depuis **Réglages › Autorisations**. |
-| **Mot de passe administrateur / Touch ID** | Les commandes qui demandent root (certaines vérifications, ports root, instantanés, `hosts`). | Seulement quand tu en lances une. Touch ID est utilisé s'il est activé pour `sudo`. |
+| **Accès complet au disque** | Permet à Mole de nettoyer les dossiers protégés, et aux vérifications de sécurité de lire les journaux système. | Signalé sur l'accueil ; à accorder depuis **Réglages › Autorisations**. |
+| **Mot de passe administrateur / Touch ID** | Les commandes qui demandent root (certaines vérifications, ports root, instantanés, `hosts`, éléments de démarrage du système, liste des appareils du réseau). | Seulement quand tu en lances une. Touch ID est utilisé s'il est activé pour `sudo`. |
+| **Localisation** (facultatif) | macOS ne donne le nom du réseau Wi-Fi qu'aux apps autorisées. Octopus ne lit jamais la position du Mac. | Quand tu cliques sur **Autoriser la localisation** dans la vue Réseau. |
 | **1Password** (facultatif) | Utiliser les clés de l'agent SSH de 1Password. | Quand une connexion SSH a besoin d'une clé. |
 
 ## 🔒 Confidentialité
@@ -109,7 +110,9 @@ Français ou anglais, mode clair, sombre ou automatique, sections de la barre la
 Octopus ne collecte et n'envoie rien sur toi : pas de compte, pas de statistiques, pas de pistage. Les seules requêtes réseau qu'il fait lui-même sont :
 
 - la dernière version de Mole (GitHub) ;
-- ton adresse IP publique, dans la vue Réseau ([ipify](https://www.ipify.org)) ;
+- ton adresse IP publique, dans la vue Réseau et seulement si tu la demandes ([ipify](https://www.ipify.org)) ;
+- le test de débit, seulement quand tu le lances (serveurs d'Apple, par l'outil `networkQuality` de macOS) ;
+- la liste publique des fabricants de l'IEEE, seulement si tu la télécharges (aucune adresse de tes appareils n'est envoyée) ;
 - les mises à jour d'Octopus (ce dépôt GitHub) ;
 - les outils que tu lances (Homebrew, `softwareupdate`, ping, SSH…), exactement comme depuis le Terminal.
 
@@ -132,9 +135,20 @@ Octopus ne collecte et n'envoie rien sur toi : pas de compte, pas de statistique
 
 ## 🔄 Mettre à jour
 
-Octopus se met à jour tout seul : il vérifie une fois par jour si une nouvelle version existe et propose de l'installer, avec ses notes de version (ou **Octopus › Rechercher les mises à jour…**). Les mises à jour sont signées, et Octopus refuse tout fichier qui n'a pas été signé par l'auteur. La vérification automatique se désactive dans **Réglages › Général**.
+Octopus vérifie au lancement, puis une fois par jour, si une nouvelle version existe. Un bandeau l'annonce avec ses nouveautés ; **Installer et relancer** fait le reste. La vérification peut aussi être lancée depuis **Réglages › Mises à jour**. Les mises à jour sont signées, et Octopus refuse tout fichier qui n'a pas été signé par l'auteur.
+
+Depuis une version 0.x (version Swift), la mise à jour vers la 1.0 s'installe comme d'habitude, et tes préférences (thème, langue, exclusions Homebrew) sont reprises.
 
 ## 📝 Historique des versions
+
+### 1.0.0
+- **Nouvelle version d'Octopus**, réécrite avec [Tauri](https://tauri.app) (Rust et React) : interface redessinée, thèmes Clair, Noir et Abyssal, barre latérale colorée par catégorie.
+- Explorer le disque : nouvelle analyse native, bien plus rapide, en anneaux ou en rectangles, avec les plus gros fichiers, les fichiers anciens et volumineux, et les artefacts de développement.
+- Réseau : Wi-Fi (signal, bande, canal), débit en direct, test de débit, et appareils du réseau local avec leurs noms, services et fabricants.
+- Homebrew : fiche détaillée de chaque paquet, exclusions plus lisibles, apps confiées à Homebrew par lots.
+- État du système : graphique du débit réseau et raccourcis vers les outils liés. Éléments de démarrage : filtres en un clic.
+- Clés SSH : vérification des adresses et des noms d'utilisateur dans l'éditeur d'hôtes.
+- Mises à jour : un bandeau annonce les nouvelles versions, installées et relancées en un clic. Tes préférences de la version précédente sont reprises.
 
 ### 0.3.1
 - Sécurité : l'installation des mises à jour des données XProtect depuis **Mises à jour en attente** n'échoue plus avec « No such update ».
@@ -163,33 +177,36 @@ Octopus se met à jour tout seul : il vérifie une fois par jour si une nouvelle
 
 ## 🛠️ Compiler depuis les sources
 
-Prérequis : Xcode 26 ou plus récent et [XcodeGen](https://github.com/yonaskolb/XcodeGen) (le projet Xcode est généré depuis `project.yml`).
+Prérequis : [Node.js](https://nodejs.org) 20 ou plus récent et [Rust](https://rustup.rs) (Xcode n'est pas nécessaire, seuls ses outils en ligne de commande le sont : `xcode-select --install`).
 
 ```bash
-brew install xcodegen
 git clone https://github.com/Aervorn/MacOS_Octopus.git
 cd MacOS_Octopus
-xcodegen generate
-open Octopus.xcodeproj
+npm install
+npm run tauri dev
 ```
 
-Choisis le schéma **Octopus** et **Mon Mac**, puis **Product › Run** (⌘R). Le projet est réglé sur **Sign to Run Locally** : aucun compte développeur Apple n'est nécessaire. Après un `git pull` qui ajoute ou supprime des fichiers, relance `xcodegen generate`.
+`npm run tauri build` fabrique l'app et son DMG dans `src-tauri/target/release/bundle/`.
 
 ```
-Octopus/
-├── OctopusApp.swift        point d'entrée, fenêtres et menus
-├── Core/                   modèles des sorties JSON de Mole, catalogue des commandes, formatage
-├── Services/               Mole, terminal, vérifications de sécurité, SSH, Homebrew, réseau, mises à jour…
-├── Views/                  interface SwiftUI (outils natifs dans Views/Native)
-├── Resources/              mole-commands.json : le catalogue des commandes de Mole et de leurs options
-└── AppIcon.icon            icône de l'app (Icon Composer)
-Design/                     calques de l'icône, fond du DMG et les scripts qui les génèrent
-scripts/make-dmg.sh         fabrique le DMG d'une version et l'appcast Sparkle
+src/                    interface (React, TypeScript)
+├── app/                fenêtre, barre latérale, bandeau de mise à jour
+├── features/           une vue par outil (disque, sécurité, réseau, Homebrew, SSH…)
+├── terminal/           terminal intégré (xterm.js)
+├── ui/                 composants communs (cartes, anneaux, graphiques…)
+└── locales/en.json     traductions anglaises (les clés sont les textes français)
+src-tauri/              cœur de l'app (Rust)
+├── src/mole/           détection, commandes et mises à jour de Mole
+├── src/tools/          outils natifs (sécurité, réseau, Homebrew, SSH, démarrage…)
+├── src/disk/           analyse du disque
+└── mole-commands.json  le catalogue des commandes de Mole et de leurs options
+Design/                 icône et fond du DMG
+scripts/release.sh      fabrique une version : DMG, mise à jour signée, notes
 ```
 
-Les commandes de Mole sont décrites dans `Octopus/Resources/mole-commands.json` (titre, options, actions) : une nouvelle option de Mole n'y demande en général qu'une ligne.
+Les commandes de Mole sont décrites dans `src-tauri/mole-commands.json` (titre, options, actions) : une nouvelle option de Mole n'y demande en général qu'une ligne. Pour des raisons de sécurité, l'interface n'envoie jamais de ligne de commande : le cœur en Rust la reconstruit à partir de ce catalogue.
 
-Pour fabriquer un DMG comme ceux publiés, `scripts/make-dmg.sh` génère le projet, archive l'app, vérifie sa signature et crée l'image disque. Il faut [create-dmg](https://github.com/create-dmg/create-dmg) (`brew install create-dmg`) et un certificat de signature, dont le nom se règle en haut du script. Il signe aussi le DMG pour Sparkle et réécrit `appcast.xml`, ce qui demande une clé EdDSA dans ton trousseau (`generate_keys`, fourni avec Sparkle) dont la partie publique est dans `project.yml`.
+`scripts/release.sh` fabrique une version comme celles publiées (app universelle signée, DMG, archive de mise à jour signée, `latest.json`, notes). Il faut [create-dmg](https://github.com/create-dmg/create-dmg), un certificat de signature (son nom se règle en haut du script, et seul `src-tauri/tauri.release.conf.json` l'utilise : n'importe qui peut compiler sans), une clé de mise à jour (`npm run tauri signer generate`) dont la partie publique va dans `src-tauri/tauri.conf.json`, et `sign_update` de Sparkle pour les utilisateurs de l'ancienne version Swift.
 
 ## 🤝 Contribuer et signaler un problème
 
@@ -197,7 +214,7 @@ Les signalements de bugs, idées et pull requests sont les bienvenus !
 
 - **Un bug ?** [Ouvre une issue](https://github.com/Aervorn/MacOS_Octopus/issues/new) avec ta version de macOS, ta version de Mole (`mo --version`), ce que tu as fait et ce qui s'est passé.
 - **Un problème avec un nettoyage lui-même ?** Il vient sans doute de Mole : vérifie s'il se produit aussi avec `mo` dans le Terminal, et si oui, signale-le sur le [dépôt de Mole](https://github.com/tw93/Mole/issues).
-- **Une pull request ?** Garde-la centrée sur un seul changement. Les textes de l'interface sont écrits en français dans le code et traduits dans `Octopus/Resources/Localizable.xcstrings` (et `Commands.xcstrings` pour les commandes de Mole).
+- **Une pull request ?** Garde-la centrée sur un seul changement. Les textes de l'interface sont écrits en français dans le code et traduits en anglais dans `src/locales/en.json`.
 
 ## ⚠️ Avertissement
 
@@ -209,4 +226,4 @@ Octopus n'est affilié ni à Mole, ni à Apple, ni à Homebrew, ni à 1Password,
 
 Octopus est distribué sous [licence MIT](LICENSE).
 
-Il pilote [Mole](https://github.com/tw93/Mole) (GPL-3.0), qui n'est pas inclus et s'installe séparément. Le terminal utilise [SwiftTerm](https://github.com/migueldeicaza/SwiftTerm) et les mises à jour [Sparkle](https://sparkle-project.org), tous deux sous licence MIT.
+Il pilote [Mole](https://github.com/tw93/Mole) (GPL-3.0), qui n'est pas inclus et s'installe séparément. Il est construit avec [Tauri](https://tauri.app) (MIT / Apache-2.0) et son terminal utilise [xterm.js](https://xtermjs.org) (MIT).

@@ -4372,6 +4372,16 @@
         }
       }
     },
+    "Installeurs téléchargés (.dmg, .pkg, .iso, .xip, .zip) devenus inutiles une fois l'app installée" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Downloaded installers (.dmg, .pkg, .iso, .xip, .zip) no longer needed once the app is installed"
+          }
+        }
+      }
+    },
     "Installé avec Homebrew" : {
       "localizations" : {
         "en" : {

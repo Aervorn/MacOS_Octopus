@@ -51,7 +51,7 @@
       "id": "installer",
       "category": "cleanup",
       "title": "Fichiers d'installation",
-      "subtitle": ".dmg, .pkg, .iso, .xip, .zip",
+      "subtitle": "Installeurs téléchargés (.dmg, .pkg, .iso, .xip, .zip) devenus inutiles une fois l'app installée",
       "symbol": "shippingbox",
       "argv": ["installer"],
       "mode": "terminal",

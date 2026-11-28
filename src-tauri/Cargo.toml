@@ -1,0 +1,42 @@
+[package]
+name = "octopus"
+version = "1.0.0"
+description = "Octopus : interface graphique pour Mole et outils d'entretien du Mac"
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "octopus_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+# Mises à jour (remplace Sparkle) et relance après installation
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Pseudo-terminal du terminal intégré (remplace SwiftTerm côté système)
+portable-pty = "0.9"
+base64 = "0.22"
+# Analyse du disque en parallèle
+rayon = "1"
+# Lecture des .plist (Info.plist, préférences, historique des installations)
+plist = "1"
+
+[target.'cfg(target_os = "macos")'.dependencies]
+# Ponts vers Foundation (Corbeille), AppKit (icônes, apps par défaut) et UTType
+objc2 = "0.6"
+objc2-foundation = "0.3"
+# UTType n'est pas dans les fonctionnalités par défaut : sans lui, pas de méthodes « ContentType »
+objc2-app-kit = { version = "0.3", features = ["objc2-uniform-type-identifiers"] }
+objc2-uniform-type-identifiers = "0.3"
+block2 = "0.6"
+# Wi-Fi (CoreWLAN) et autorisation de localisation, sans laquelle macOS masque le nom du réseau
+objc2-core-wlan = "0.3"
+objc2-core-location = "0.3"

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Fusionné par Tauri avec l'Info.plist généré de l'app -->
+<plist version="1.0">
+<dict>
+	<!-- Texte de la demande d'autorisation de localisation : macOS ne donne le nom du réseau
+	     Wi-Fi qu'aux apps autorisées. Octopus ne lit jamais la position du Mac. -->
+	<key>NSLocationUsageDescription</key>
+	<string>Octopus affiche le nom du réseau Wi-Fi auquel ton Mac est connecté. macOS ne le donne qu'aux apps autorisées à utiliser la localisation. Octopus ne lit jamais la position de ton Mac.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Octopus affiche le nom du réseau Wi-Fi auquel ton Mac est connecté. macOS ne le donne qu'aux apps autorisées à utiliser la localisation. Octopus ne lit jamais la position de ton Mac.</string>
+	<!-- Clé publique de Sparkle (celle de la version Swift) : la dernière mise à jour Sparkle installe
+	     cette app à la place de la version Swift, et Sparkle vérifie que la clé n'a pas changé. -->
+	<key>SUPublicEDKey</key>
+	<string>eZCHe74IeZ8DBTAY+tVftTLA2+kKJT3xD5e/QmhV2sE=</string>
+	<!-- Accès au réseau local (macOS 15) : liste des appareils et analyse du réseau -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Octopus liste les appareils de ton réseau local (onglet Appareils de l'outil Réseau).</string>
+</dict>
+</plist>

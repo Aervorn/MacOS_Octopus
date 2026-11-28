@@ -18,3 +18,8 @@ Support/Info.plist
 build/
 dist/
 _to_delete/
+
+# App Tauri (branche tauri)
+node_modules/
+src-tauri/target/
+src-tauri/gen/

@@ -1,0 +1,104 @@
+// Préférences de l'interface, gardées dans le stockage local de la fenêtre.
+// (Passeront par tauri-plugin-store avec la migration des préférences Swift, étape 9.)
+
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import i18next, { systemLanguage } from "../i18n";
+
+export type ThemeChoice = "systeme" | "clair" | "noir" | "abyssal";
+export type LanguageChoice = "systeme" | "fr" | "en";
+
+type Settings = {
+  theme: ThemeChoice;
+  language: LanguageChoice;
+  setTheme: (theme: ThemeChoice) => void;
+  setLanguage: (language: LanguageChoice) => void;
+  /** Extensions ajoutées dans « Apps par défaut » */
+  customExtensions: string[];
+  setCustomExtensions: (extensions: string[]) => void;
+  /** Paquets Homebrew exclus des mises à jour (« cask:mp3tag ») */
+  brewExcluded: string[];
+  setBrewExcluded: (ids: string[]) => void;
+  /** Derniers tests de débit (networkQuality), du plus récent au plus ancien */
+  speedTests: SpeedResult[];
+  addSpeedTest: (result: SpeedResult) => void;
+  /** La liste des appareils ne se lit qu'avec les droits administrateur sur ce Mac */
+  lanNeedsAdmin: boolean;
+  setLanNeedsAdmin: (value: boolean) => void;
+  /** Préférences de la version Swift déjà reprises (une seule fois) */
+  swiftMigrated: boolean;
+};
+
+export type SpeedResult = { download: number | null; upload: number | null; responsiveness: number | null; baseRtt: number | null; interface: string | null; time: number };
+
+export const useSettings = create<Settings>()(
+  persist(
+    (set) => ({
+      theme: "systeme",
+      language: "systeme",
+      setTheme: (theme) => set({ theme }),
+      setLanguage: (language) => set({ language }),
+      customExtensions: [],
+      setCustomExtensions: (customExtensions) => set({ customExtensions }),
+      brewExcluded: [],
+      setBrewExcluded: (brewExcluded) => set({ brewExcluded }),
+      speedTests: [],
+      addSpeedTest: (result) => set((s) => ({ speedTests: [result, ...s.speedTests].slice(0, 12) })),
+      lanNeedsAdmin: false,
+      setLanNeedsAdmin: (lanNeedsAdmin) => set({ lanNeedsAdmin }),
+      swiftMigrated: false,
+    }),
+    { name: "octopus-settings", partialize: ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, swiftMigrated }) => ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, swiftMigrated }) },
+  ),
+);
+
+const darkQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+/** « Système » suit macOS : clair, ou noir en mode sombre. */
+function applyTheme(choice: ThemeChoice) {
+  const theme = choice === "systeme" ? (darkQuery.matches ? "noir" : "clair") : choice;
+  document.documentElement.dataset.theme = theme;
+}
+
+function applyLanguage(choice: LanguageChoice) {
+  const language = choice === "systeme" ? systemLanguage() : choice;
+  document.documentElement.lang = language;
+  if (i18next.language !== language) i18next.changeLanguage(language);
+}
+
+/** À appeler une fois au lancement : applique les préférences et suit leurs changements. */
+export function startSettingsSync() {
+  const apply = () => {
+    const { theme, language } = useSettings.getState();
+    applyTheme(theme);
+    applyLanguage(language);
+  };
+  apply();
+  useSettings.subscribe(apply);
+  darkQuery.addEventListener("change", apply);
+}
+
+type SwiftPrefs = { theme: ThemeChoice | null; language: "fr" | "en" | null; brewExcluded: string[]; customExtensions: string[] };
+
+/**
+ * Reprend une fois les préférences de la version Swift (thème, langue, exclusions Homebrew,
+ * extensions des apps par défaut). Les listes sont fusionnées avec celles déjà présentes.
+ */
+export async function migrateSwiftPreferences() {
+  if (useSettings.getState().swiftMigrated) return;
+  try {
+    const { invoke } = await import("@tauri-apps/api/core");
+    const prefs = await invoke<SwiftPrefs | null>("swift_preferences");
+    if (prefs) {
+      useSettings.setState((s) => ({
+        theme: prefs.theme ?? s.theme,
+        language: prefs.language ?? s.language,
+        brewExcluded: [...new Set([...s.brewExcluded, ...prefs.brewExcluded])],
+        customExtensions: [...new Set([...s.customExtensions, ...prefs.customExtensions])],
+      }));
+    }
+    useSettings.setState({ swiftMigrated: true });
+  } catch {
+    // Réessayé au prochain lancement
+  }
+}

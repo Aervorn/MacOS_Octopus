@@ -1,0 +1,24 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Fenêtre principale : cœur de Tauri, déplacement de la fenêtre, liens (dont Réglages Système), choix d'un dossier ou d'une app, mises à jour et relance.",
+  "windows": [
+    "main"
+  ],
+  "permissions": [
+    "core:default",
+    "core:window:allow-start-dragging",
+    "opener:default",
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        {
+          "url": "x-apple.systempreferences:*"
+        }
+      ]
+    },
+    "dialog:allow-open",
+    "updater:default",
+    "process:allow-restart"
+  ]
+}
