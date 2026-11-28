@@ -4,18 +4,14 @@
     <title>Octopus</title>
     <link>https://github.com/Aervorn/MacOS_Octopus</link>
     <item>
-      <title>Octopus 1.1.1</title>
-      <pubDate>Sat, 28 Nov 2026 16:19:53 +0000</pubDate>
-      <sparkle:version>7</sparkle:version>
-      <sparkle:shortVersionString>1.1.1</sparkle:shortVersionString>
+      <title>Octopus 1.1.2</title>
+      <pubDate>Sat, 28 Nov 2026 20:07:02 +0000</pubDate>
+      <sparkle:version>8</sparkle:version>
+      <sparkle:shortVersionString>1.1.2</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li><b>Startup items</b>: new <b>Login items</b> tab, with the apps that open at login, the ones "Login Items" checks in Optimize. Apps that can't be found (leftovers from uninstalled apps) are flagged and can be removed from the list, even when several share the same name.</li>
-<li>Text fields: no more automatic capitalization or correction in searches, host names or paths.</li>
-<li>Menu bar: Settings explain why Octopus may quit along with its window (an app that quits apps without windows) and how to avoid it.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li><b>Éléments de démarrage</b> : nouvel onglet <b>Ouverture de session</b>, avec les apps ouvertes à l'ouverture de session, celles que contrôle « Login Items » dans Optimiser. Les apps introuvables (restes d'apps désinstallées) sont signalées et se retirent de la liste, même quand plusieurs portent le même nom.</li>
-<li>Champs de texte : plus de majuscule ni de correction automatiques dans les recherches, noms d'hôtes ou chemins.</li>
-<li>Barre des menus : les réglages expliquent pourquoi Octopus peut se fermer avec sa fenêtre (une app qui quitte les apps sans fenêtre) et comment l'éviter.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.1.1/Octopus-1.1.1.dmg" type="application/octet-stream" sparkle:edSignature="3eM7f+CCNC4SKDzeI3dTqxc/4IMJo/pYbghlgdTmM6Q1r3ixfKL9rIZdVbqJsBZOPgIkHlVyC660McNA+r8kAw==" length="14819580" />
+      <description><![CDATA[<ul><li>Menu bar: the number of Homebrew updates follows what the Homebrew tool shows. Updates made between two checks and packages excluded in the meantime no longer linger there.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li>Barre des menus : le nombre de mises à jour Homebrew suit ce qu'affiche l'outil Homebrew. Les mises à jour faites entre deux vérifications et les paquets exclus entre-temps n'y restent plus.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.1.2/Octopus-1.1.2.dmg" type="application/octet-stream" sparkle:edSignature="E1JsXNifGXgQhlwUlc3bJwxDgGafYVHMH9Ospq2Q5yB4om0OLAUWpEz4yDYO6183bWwgCkT0hqkp7KmfeT/IBg==" length="14802608" />
     </item>
   </channel>
 </rss>
