@@ -4,14 +4,26 @@
     <title>Octopus</title>
     <link>https://github.com/Aervorn/MacOS_Octopus</link>
     <item>
-      <title>Octopus 0.3.1</title>
-      <pubDate>Fri, 20 Nov 2026 20:26:50 +0000</pubDate>
-      <sparkle:version>4</sparkle:version>
-      <sparkle:shortVersionString>0.3.1</sparkle:shortVersionString>
+      <title>Octopus 1.0.0</title>
+      <pubDate>Sat, 28 Nov 2026 09:37:51 +0000</pubDate>
+      <sparkle:version>5</sparkle:version>
+      <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>Security: installing XProtect data updates from <b>Pending updates</b> no longer fails with “No such update”.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Sécurité : l'installation des mises à jour des données XProtect depuis <b>Mises à jour en attente</b> n'échoue plus avec « No such update ».</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v0.3.1/Octopus-0.3.1.dmg" type="application/octet-stream" sparkle:edSignature="cRK+fflj7e7AYVOwzs0wZ52JnYK5OFshDAW37oWP+LisJwuUVqOV3RK8Cfinc8ZPIVHnrRm4DuyO9yLTGulXBg==" length="8163349" />
+      <description><![CDATA[<ul><li><b>A new version of Octopus</b>, rewritten with <a href="https://tauri.app">Tauri</a> (Rust and React): redesigned interface, Light, Black and Abyssal themes, sidebar colored by category.</li>
+<li>Disk explorer: a new native scan, much faster, as rings or rectangles, with the largest files, old and large files, and development artifacts.</li>
+<li>Network: Wi-Fi (signal, band, channel), live throughput, speed test, and local network devices with their names, services and vendors.</li>
+<li>Homebrew: a detailed sheet for each package, clearer exclusions, apps handed over to Homebrew in batches.</li>
+<li>System status: network throughput chart and shortcuts to the related tools. Startup items: one-click filters.</li>
+<li>SSH keys: address and user name checks in the host editor.</li>
+<li>Updates: a banner announces new versions, installed and relaunched in one click. Your preferences from the previous version carry over.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li><b>Nouvelle version d'Octopus</b>, réécrite avec <a href="https://tauri.app">Tauri</a> (Rust et React) : interface redessinée, thèmes Clair, Noir et Abyssal, barre latérale colorée par catégorie.</li>
+<li>Explorer le disque : nouvelle analyse native, bien plus rapide, en anneaux ou en rectangles, avec les plus gros fichiers, les fichiers anciens et volumineux, et les artefacts de développement.</li>
+<li>Réseau : Wi-Fi (signal, bande, canal), débit en direct, test de débit, et appareils du réseau local avec leurs noms, services et fabricants.</li>
+<li>Homebrew : fiche détaillée de chaque paquet, exclusions plus lisibles, apps confiées à Homebrew par lots.</li>
+<li>État du système : graphique du débit réseau et raccourcis vers les outils liés. Éléments de démarrage : filtres en un clic.</li>
+<li>Clés SSH : vérification des adresses et des noms d'utilisateur dans l'éditeur d'hôtes.</li>
+<li>Mises à jour : un bandeau annonce les nouvelles versions, installées et relancées en un clic. Tes préférences de la version précédente sont reprises.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.0.0/Octopus-1.0.0.dmg" type="application/octet-stream" sparkle:edSignature="HP4uCllNH333vGoc4b2z78XK/AQBI2+QZ2J0cHaV1rJuwVvgUWRRLmsIgFoGfYzGTtagx2BNF7+BiHR8xwaSAA==" length="13421035" />
     </item>
   </channel>
 </rss>
