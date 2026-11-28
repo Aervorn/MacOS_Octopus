@@ -5,8 +5,10 @@ import { ToolHeader } from "../../ui/ToolHeader";
 import { useUpdater } from "../../lib/updater";
 import { releaseNotes } from "../../app/UpdateBanner";
 import { openUrl, revealItemInDir } from "@tauri-apps/plugin-opener";
+import { useAbout } from "../../app/AboutDialog";
 import { CircleCheck, CircleHelp, CircleAlert } from "lucide-react";
 import { FULL_DISK_ACCESS_URL, usePermissions } from "../../lib/permissions";
+import { MonitorSettings } from "./MonitorSettings";
 
 const THEMES: { id: ThemeChoice; label: string; swatch: [string, string] }[] = [
   { id: "systeme", label: "Système", swatch: ["#eef0f4", "#000000"] },
@@ -52,6 +54,7 @@ export function SettingsView() {
           ))}
         </div>
       </section>
+      <MonitorSettings />
       <section className="settings-group">
         <h2 className="settings-title">{tr("Autorisations")}</h2>
         <div className="update-settings">
@@ -87,6 +90,16 @@ export function SettingsView() {
         {updater.update && releaseNotes(updater.update.body).length > 0 && (
           <ul className="update-notes">{releaseNotes(updater.update.body).map((n, i) => <li key={i}>{n}</li>)}</ul>
         )}
+      </section>
+      <section className="settings-group">
+        <h2 className="settings-title">{tr("À propos")}</h2>
+        <div className="update-settings">
+          <div className="item-cell-text">
+            <strong>Octopus</strong>
+            <span className="muted small">{tr("Une interface pour Mole, et une boîte à outils pour ton Mac : nettoyage, apps, sécurité, SSH, réseau.")}</span>
+          </div>
+          <button className="button" onClick={() => useAbout.getState().show()}>{tr("À propos d'Octopus")}</button>
+        </div>
       </section>
     </div>
   );

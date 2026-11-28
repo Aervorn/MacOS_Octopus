@@ -12,10 +12,12 @@ import "./i18n";
 import { migrateSwiftPreferences, startSettingsSync } from "./lib/settings";
 import { startUpdateChecks } from "./lib/updater";
 import { startPermissionChecks } from "./lib/permissions";
+import { startMonitor } from "./lib/monitor";
 import { App } from "./app/App";
 
 startSettingsSync();
 migrateSwiftPreferences();
 startUpdateChecks();
 startPermissionChecks();
+startMonitor();
 createRoot(document.getElementById("root")!).render(<App />);

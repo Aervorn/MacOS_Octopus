@@ -6,9 +6,14 @@
 
 mod commands;
 mod disk;
+mod menu;
 mod mole;
+mod monitor;
 mod sys;
 mod tools;
+mod window_frame;
+
+use tauri::Manager;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -17,6 +22,12 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_notification::init())
+        // Ouverture à la connexion (LaunchAgent), sans fenêtre si la barre des menus est activée
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            Some(vec![monitor::BACKGROUND_ARG]),
+        ))
         .manage(sys::pty::PtyState::default())
         .manage(commands::MoleCache::default())
         .manage(mole::status::StatusWatchers::default())
@@ -24,8 +35,46 @@ pub fn run() {
         .manage(tools::commands::UpdatesCache::default())
         .manage(sys::icons::IconCache::default())
         .manage(tools::homebrew::BrewCache::default())
+        .setup(|app| {
+            // Menu en français en attendant la langue choisie (la page l'envoie au lancement)
+            menu::install(app.handle(), "fr")?;
+            // Taille et position de la fenêtre retenues d'un lancement à l'autre (par macOS)
+            if let Some(window) = app.get_webview_window("main") {
+                window_frame::remember(&window);
+            }
+            // Surveillance en arrière-plan et barre des menus
+            let data_dir = app.path().app_data_dir()?;
+            app.manage(monitor::Monitor::new(data_dir));
+            monitor::start(app.handle());
+            // La fenêtre est créée masquée : affichée ici, sauf ouverture à la connexion
+            monitor::show_at_launch(app.handle());
+            Ok(())
+        })
+        // Avec la barre des menus, fermer la fenêtre la masque et retire Octopus du Dock
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                let app = window.app_handle();
+                let keep = app.try_state::<monitor::Monitor>().is_some_and(|m| m.menu_bar());
+                if window.label() == "main" && keep {
+                    api.prevent_close();
+                    monitor::hide_to_menu_bar(app);
+                }
+            }
+        })
+        .on_menu_event(menu::on_event)
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
+            menu::set_menu_language,
+            monitor::commands::monitor_get,
+            monitor::commands::monitor_set,
+            monitor::commands::monitor_set_brew_excluded,
+            monitor::commands::monitor_check_now,
+            monitor::commands::monitor_acknowledge,
+            monitor::commands::notifications_permission,
+            monitor::commands::notifications_request,
+            monitor::commands::notifications_test,
+            monitor::commands::autostart_get,
+            monitor::commands::autostart_set,
             commands::swift_preferences,
             commands::permissions,
             commands::mole_manifest,
@@ -108,6 +157,13 @@ pub fn run() {
             sys::pty::pty_resize,
             sys::pty::pty_kill,
         ])
-        .run(tauri::generate_context!())
-        .expect("impossible de lancer Octopus");
+        .build(tauri::generate_context!())
+        .expect("impossible de lancer Octopus")
+        .run(|_app, _event| {
+            // Clic sur l'icône du Dock alors que la fenêtre est masquée
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = _event {
+                monitor::show_main(_app);
+            }
+        });
 }

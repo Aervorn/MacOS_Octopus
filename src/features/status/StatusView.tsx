@@ -8,6 +8,7 @@ import { useApp } from "../../app/store";
 import { SymbolIcon } from "../../ui/Icon";
 import type { Sample } from "../../lib/useMoleStatus";
 import { Ring } from "../../ui/Ring";
+import { batteryHealth, healthMessage } from "../../lib/moleText";
 
 /** Bouton vers un autre outil de la barre latérale (titre et icône du manifeste). */
 function GoTo({ id }: { id: string }) {
@@ -56,7 +57,7 @@ function Header({ status }: { status: MoleStatus }) {
       <Ring fraction={status.health_score != null ? status.health_score / 100 : null} size={84} thickness={8}
         color={fmt.healthColor(status.health_score)} value={fmt.integer(status.health_score)} label={tr("Score de santé")} />
       <div className="status-header-text">
-        <h2>{status.health_score_msg || tr("Santé")}</h2>
+        <h2>{healthMessage(status.health_score_msg, tr) || tr("Santé")}</h2>
         <p>{[hw?.model, hw?.cpu_model, hw?.total_ram].filter(Boolean).join(" · ")}</p>
         <p className="muted">{[hw?.os_version, status.uptime && tr("allumé depuis {{0}}", status.uptime)].filter(Boolean).join(" · ")}</p>
       </div>
@@ -135,7 +136,7 @@ function BatteryCard({ status }: { status: MoleStatus }) {
   return (
     <Card title={tr("Batterie")}>
       <div className="big-row"><div><strong className="big-value">{b.percent != null ? `${b.percent} %` : "—"}</strong><span className="muted">{b.status === "AC" ? tr("Sur secteur") : b.status}</span></div></div>
-      <ValueRow label={tr("Santé")} value={b.health ?? "—"} />
+      <ValueRow label={tr("Santé")} value={batteryHealth(b.health, tr) ?? "—"} />
       <ValueRow label={tr("Capacité maximale")} value={b.capacity != null ? `${b.capacity} %` : "—"} />
       <ValueRow label={tr("Cycles")} value={fmt.integer(b.cycle_count)} />
       {(t?.battery_temp ?? 0) > 0 && <ValueRow label={tr("Température")} value={`${fmt.number(t!.battery_temp)} °C`} />}

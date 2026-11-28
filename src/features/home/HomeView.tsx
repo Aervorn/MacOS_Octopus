@@ -13,6 +13,7 @@ import { useSession } from "../../terminal/session";
 import { Ring } from "../../ui/Ring";
 import { levelColor, summarize } from "../security/api";
 import { relativeWithDate } from "../../lib/text";
+import { healthMessage, memoryPressure } from "../../lib/moleText";
 
 type Todo = { id: string; title: string; detail: string; action: string; color: string; run: () => void };
 
@@ -77,7 +78,7 @@ export function HomeView() {
         <div className="home-title">
           <p className="home-date">{dateLine}</p>
           <h1>{tr("Bonjour.")} {headline}</h1>
-          {status?.health_score_msg && <p>{status.health_score_msg}</p>}
+          {status?.health_score_msg && <p>{healthMessage(status.health_score_msg, tr)}</p>}
         </div>
       </header>
 
@@ -102,7 +103,7 @@ export function HomeView() {
           detail={status?.thermal?.cpu_temp ? `${fmt.number(status.thermal.cpu_temp, 0)} °C` : tr("Charge {{0}}", fmt.number(status?.cpu?.load1, 2))} />
         <RingCard label={tr("Mémoire")} fraction={status?.memory?.used_percent != null ? status.memory.used_percent / 100 : null} value={fmt.percent(status?.memory?.used_percent)}
           color="var(--metric-memory)" summary={tr("{{0}} sur {{1}}", fmt.bytes(status?.memory?.used), fmt.bytes(status?.memory?.total))}
-          detail={status?.memory?.pressure ? tr("pression {{0}}", status.memory.pressure) : tr("{{0}} disponibles", fmt.bytes(status?.memory?.available))} />
+          detail={status?.memory?.pressure ? tr("pression {{0}}", memoryPressure(status.memory.pressure, tr) ?? "") : tr("{{0}} disponibles", fmt.bytes(status?.memory?.available))} />
         <RingCard label={tr("Sécurité")} fraction={sec && sec.total > 0 ? sec.ok / sec.total : null} value={sec ? `${sec.ok}/${sec.total}` : "—"}
           color={sec ? levelColor(sec.overall) : "var(--track)"} summary={!sec ? "—" : sec.problems === 0 ? tr("Tout est au vert") : sec.problems === 1 ? tr("1 point à vérifier") : tr("{{0}} points à vérifier", sec.problems)}
           detail={security ? tr("vérifié {{0}}", relativeWithDate(security.at / 1000).split(" (")[0]) : tr("Vérification en cours…")} />

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
 import { RefreshCw, RotateCcw } from "lucide-react";
@@ -17,6 +17,23 @@ type Group = { id: string; title: string; symbol: string; tweaks: Tweak[] };
 type Maintenance = { id: string; title: string; detail: string; symbol: string; needsAdmin: boolean };
 type Value = boolean | number | string;
 
+/** Hauteur approximative d'une carte, en lignes, pour équilibrer les colonnes. */
+function weight(group: Group) {
+  return 1.2 + group.tweaks.reduce((sum, t) => sum + 1 + (t.detail ? 0.7 : 0) + (t.kind.type === "number" ? 0.3 : 0), 0);
+}
+
+/** Répartit les cartes en colonnes de hauteurs voisines (chaque carte va dans la plus courte). */
+function columnsOf(groups: Group[], count: number): Group[][] {
+  const columns: Group[][] = Array.from({ length: count }, () => []);
+  const heights = new Array(count).fill(0);
+  for (const group of [...groups].sort((a, b) => weight(b) - weight(a))) {
+    const shortest = heights.indexOf(Math.min(...heights));
+    columns[shortest].push(group);
+    heights[shortest] += weight(group);
+  }
+  return columns;
+}
+
 /** Réglages cachés de macOS (portage de TweaksView.swift). */
 export function TweaksView() {
   const { tr } = useTr();
@@ -26,6 +43,16 @@ export function TweaksView() {
   const [confirm, setConfirm] = useState<Maintenance | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Nombre de colonnes selon la largeur disponible (380 px au moins par colonne)
+  const grid = useRef<HTMLDivElement>(null);
+  const [columnCount, setColumnCount] = useState(3);
+  useEffect(() => {
+    const element = grid.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => setColumnCount(Math.max(1, Math.min(3, Math.floor((entry.contentRect.width + 12) / 392)))));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   const reload = () => invoke<Record<string, Value>>("tweaks_values").then(setValues).catch((e) => setError(String(e)));
   useEffect(() => {
@@ -116,8 +143,10 @@ export function TweaksView() {
       {message && <div className="notice">{message}</div>}
       {!catalog && !error && <p className="loading">{tr("Chargement")}</p>}
 
-      <div className="tweak-grid">
-        {catalog?.groups.map((g) => (
+      <div className="tweak-grid" ref={grid}>
+        {catalog && columnsOf(catalog.groups, columnCount).map((column, index) => (
+          <div key={index} className="tweak-column">
+          {column.map((g) => (
           <section key={g.id} className="card tweak-card">
             <h2 className="card-title with-icon"><SymbolIcon symbol={g.symbol} size={16} />{tr(g.title)}</h2>
             {g.tweaks.map((t) => (
@@ -136,6 +165,8 @@ export function TweaksView() {
               </div>
             ))}
           </section>
+          ))}
+          </div>
         ))}
       </div>
 

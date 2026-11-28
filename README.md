@@ -90,6 +90,10 @@ Touch ID for `sudo`, shell completion, and Mole updates: Octopus spots a new ver
 
 English or French; Light, Black, Abyssal or system themes; sidebar sections and tool headers colored by category; an embedded terminal ([xterm.js](https://xtermjs.org)) for Mole's colored output and keyboard-driven screens.
 
+### 🔔 Menu bar and notifications
+
+Settings › Monitoring: Octopus checks what you choose in the background, each check with its own frequency: Homebrew updates (except pinned and excluded packages), new Mole version, low disk space (adjustable threshold), security checks turning into warnings, suggested cleanup (`mo clean` preview, adjustable threshold), new startup items (LaunchAgents and LaunchDaemons) and macOS updates. A notification is only sent when something is new, and clicking it opens the right tool. **Menu bar** option: closing the window hides it and removes Octopus from the Dock, its icon sums up what is waiting; ⌘Q always quits. **Open at login** option (starts without a window when the menu bar is on) and a **do not disturb at night** period. Everything is off by default.
+
 ## 🧩 Compatibility
 
 **macOS 14 (Sonoma) or later**, on Apple Silicon and Intel Macs.
@@ -104,6 +108,7 @@ English or French; Light, Black, Abyssal or system themes; sidebar sections and 
 | **Administrator password / Touch ID** | Commands that need root (some checks, root ports, snapshots, `hosts`, system startup items, the network device list). | Only when you launch one of them. Touch ID is used if it's enabled for `sudo`. |
 | **Location** (optional) | macOS only gives the Wi-Fi network name to allowed apps. Octopus never reads your Mac's location. | When you click **Allow location access** in the Network view. |
 | **1Password** (optional) | Using the keys of the 1Password SSH agent. | When an SSH connection needs a key. |
+| **Notifications** (optional) | Let you know when monitoring finds something to do. | When you turn monitoring on, or from **Settings › Menu bar and notifications**. |
 
 ## 🔒 Privacy
 
@@ -113,6 +118,7 @@ Octopus collects nothing and sends nothing about you: no account, no analytics, 
 - your public IP address, in the Network view and only when you ask for it ([ipify](https://www.ipify.org));
 - the speed test, only when you run it (Apple's servers, through macOS's `networkQuality` tool);
 - the IEEE's public vendor list, only if you download it (none of your devices' addresses are sent);
+- monitoring checks, if you turn it on: the same requests as the latest Mole version, Homebrew and `softwareupdate` above;
 - Octopus updates (this GitHub repository);
 - the tools you launch (Homebrew, `softwareupdate`, ping, SSH…), exactly as they would from Terminal.
 
@@ -140,6 +146,16 @@ Octopus checks for a new version at launch, then once a day. A banner announces 
 From a 0.x version (the Swift version), the update to 1.0 installs as usual, and your preferences (theme, language, Homebrew exclusions) carry over.
 
 ## 📝 Changelog
+
+### 1.1.0
+- **Menu bar and notifications**: Octopus monitors Homebrew and Mole updates, disk space, security, cleanup, new startup items and macOS updates in the background, each at its own frequency, and notifies you. Options to keep it in the menu bar (no Dock icon), open it at login and not disturb you at night.
+- "About Octopus" window brought back from the Swift version: version, Mole, credits and links. Open it from the Octopus menu or from Settings.
+- App menu in French or English, following the chosen language, with "Settings…" (⌘,).
+- The window keeps its size and position between launches.
+- Home and System status: health status, memory pressure and battery condition are translated.
+- System status in terminal mode: the display no longer scrolls in a loop (the terminal got the wrong size).
+- Hidden settings: cards spread across balanced columns, the page fits better on small screens.
+- Time Machine snapshots: clearer action bar, no useless buttons when there is nothing to delete.
 
 ### 1.0.0
 - **A new version of Octopus**, rewritten with [Tauri](https://tauri.app) (Rust and React): redesigned interface, Light, Black and Abyssal themes, sidebar colored by category.

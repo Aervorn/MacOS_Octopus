@@ -414,9 +414,10 @@ h1, h2, p { margin: 0; }
 .open-with-text .name { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-picker { width: 230px; flex: none; }
 
-.tweak-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: var(--space-3); align-items: start; }
+.tweak-grid { display: flex; gap: var(--space-3); align-items: flex-start; }
+.tweak-column { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-3); }
 .tweak-card { gap: 0; }
-.tweak-row { display: flex; align-items: center; gap: 14px; padding: 9px 0; border-top: 1px solid var(--border); }
+.tweak-row { display: flex; align-items: center; gap: 14px; padding: 7px 0; border-top: 1px solid var(--border); }
 .tweak-card .card-title + .tweak-row { border-top: 0; }
 .tweak-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .tweak-control { display: flex; align-items: center; gap: 6px; flex: none; }
@@ -599,3 +600,28 @@ h1, h2, p { margin: 0; }
 .update-notes { margin: 0 0 0 18px; color: var(--text-muted); }
 .ok-icon { color: var(--level-ok); flex: none; }
 .update-settings > svg { flex: none; }
+
+/* Fenêtre « À propos » */
+.dialog.about { width: 400px; max-width: 400px; padding: var(--space-5) 28px; }
+.about-content { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.about-icon { width: 112px; height: 112px; }
+.dialog.about h2 { font-size: 26px; font-weight: 800; margin: 6px 0 0; }
+.dialog.about .about-version { margin: 2px 0 0; user-select: text; }
+.dialog.about .about-tagline { margin: 12px 0 0; color: var(--text); }
+.about-mole { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 100%; margin-top: 16px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius-lg, 10px); }
+.about-mole-title { display: flex; align-items: center; gap: 6px; }
+.dialog.about .about-mole p { font-size: 12px; margin: 0; }
+.about-mole .link-button, .about-source .link-button { text-align: center; font-size: 13px; }
+.dialog.about hr { width: 100%; margin: 16px 0 12px; border: 0; border-top: 1px solid var(--border); }
+.dialog.about .about-small { font-size: 12px; margin: 0 0 6px; }
+.about-source { display: flex; align-items: center; gap: 6px; margin-top: 8px; color: var(--link); }
+.about-buttons { justify-content: center; width: 100%; }
+
+/* Réglages : barre des menus, notifications et surveillance */
+.monitor-card { max-width: 820px; padding-top: 4px; padding-bottom: 4px; }
+.monitor-card .tweak-row:first-child { border-top: 0; }
+.monitor-card .tweak-row.dimmed .tweak-text { opacity: 0.55; }
+.monitor-card select.input { padding: 5px 8px; }
+.threshold { display: inline-flex; align-items: center; gap: 6px; }
+.threshold .input { width: 64px; padding: 5px 8px; }
+.ok-text { color: var(--level-ok); }

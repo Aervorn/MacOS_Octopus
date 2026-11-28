@@ -21,11 +21,26 @@ pub struct AppInfo {
     version: &'static str,
     /// « aarch64 » ou « x86_64 » : certaines commandes de Mole sont réservées à Apple Silicon.
     arch: &'static str,
+    /// Numéro de build (CFBundleVersion), absent hors de l'app empaquetée.
+    build: Option<String>,
 }
 
 #[tauri::command]
 pub fn app_info() -> AppInfo {
-    AppInfo { version: env!("CARGO_PKG_VERSION"), arch: std::env::consts::ARCH }
+    AppInfo { version: env!("CARGO_PKG_VERSION"), arch: std::env::consts::ARCH, build: bundle_build() }
+}
+
+#[cfg(target_os = "macos")]
+fn bundle_build() -> Option<String> {
+    use objc2_foundation::{NSBundle, NSString};
+    let value = NSBundle::mainBundle().objectForInfoDictionaryKey(&NSString::from_str("CFBundleVersion"))?;
+    let build = value.downcast::<NSString>().ok()?.to_string();
+    (!build.is_empty()).then_some(build)
+}
+
+#[cfg(not(target_os = "macos"))]
+fn bundle_build() -> Option<String> {
+    None
 }
 
 /// Catalogue des commandes de Mole (mole-commands.json, embarqué à la compilation).

@@ -71,6 +71,17 @@ export const useSession = create<SessionState>((set, get) => ({
       const sessionId = await launch(cols, rows, channel);
       set((s) => (s.run ? { run: { ...s.run, sessionId } } : s));
       terminal.focus();
+      // La taille de départ a pu être mesurée avant que le terminal arrive dans sa vue (au
+      // « parking », plus petit) et un redimensionnement survenu pendant le lancement n'a pas pu
+      // être transmis (pas encore d'identifiant) : on renvoie la taille réelle au PTY, sinon les
+      // interfaces plein écran comme « mo status » se dessinent à la mauvaise taille et défilent.
+      const sync = () => {
+        if (useSession.getState().run?.sessionId !== sessionId || !useSession.getState().running) return;
+        const size = fitTerminal();
+        ipc.ptyResize(sessionId, size.cols, size.rows).catch(() => {});
+      };
+      sync();
+      requestAnimationFrame(() => requestAnimationFrame(sync));
     } catch (error) {
       terminal.write(`\x1b[31m${String(error)}\x1b[0m\r\n`);
       set({ running: false, exit: { code: null, signal: null } });

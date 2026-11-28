@@ -66,15 +66,21 @@ export function SnapshotsView() {
         <article className="ring-card"><div className="ring-card-text"><span className="ring-card-label">{tr("Purgeable")}</span><strong className="muted">{fmt.bytes(disk?.purgeable)}</strong><span className="muted small">{tr("macOS le libère tout seul quand la place manque")}</span></div></article>
       </div>
       <div className="toolbar">
+        <span className="muted small">
+          {snapshots === null ? "" : snapshots.length === 0
+            ? tr("Aucun instantané local : rien à supprimer.")
+            : tr("Coche les instantanés à supprimer, ou supprime-les tous. Tes sauvegardes sur disque externe ne sont pas touchées.")}
+        </span>
         <span className="grow" />
         {busy && <span className="spinner dark" aria-label={tr("Chargement")} />}
         <button className="button" onClick={reload}><RefreshCw size={14} aria-hidden="true" />{tr("Actualiser")}</button>
-        <button className="button danger-outline" disabled={selected.size === 0 || busy} onClick={() => setConfirm("selection")}>{tr("Supprimer la sélection")}</button>
-        <button className="button danger-outline" disabled={!snapshots?.length || busy} onClick={() => setConfirm("all")}>{tr("Tout supprimer")}</button>
+        {snapshots && snapshots.length > 0 && (<>
+          <button className="button danger-outline" disabled={selected.size === 0 || busy} onClick={() => setConfirm("selection")}>{tr("Supprimer la sélection")}</button>
+          <button className="button danger-outline" disabled={busy} onClick={() => setConfirm("all")}>{tr("Tout supprimer")}</button>
+        </>)}
       </div>
       {error && <ErrorBanner message={error} />}
       {message && <div className="notice">{message}</div>}
-      {snapshots?.length === 0 && <p className="empty-state">{tr("Aucun instantané local")}</p>}
       {snapshots && snapshots.length > 0 && (
         <div className="table-wrap">
           <table className="table">

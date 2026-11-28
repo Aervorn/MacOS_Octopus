@@ -3,7 +3,7 @@
 
 import { Channel, invoke } from "@tauri-apps/api/core";
 
-export type AppInfo = { version: string; arch: "aarch64" | "x86_64" | string };
+export type AppInfo = { version: string; arch: "aarch64" | "x86_64" | string; build: string | null };
 
 export type OptionType = "toggle" | "path" | "number" | "text";
 
@@ -63,6 +63,7 @@ type Launch = (cols: number, rows: number, onEvent: Channel<PtyEvent>) => Promis
 
 export const ipc = {
   appInfo: () => invoke<AppInfo>("app_info"),
+  setMenuLanguage: (language: string) => invoke<void>("set_menu_language", { language }),
   moleManifest: () => invoke<CommandManifest>("mole_manifest"),
   moleDetect: () => invoke<MoleState>("mole_detect"),
   moleLatest: () => invoke<string | null>("mole_latest"),

@@ -1,6 +1,6 @@
 [package]
 name = "octopus"
-version = "1.0.0"
+version = "1.1.0"
 description = "Octopus : interface graphique pour Mole et outils d'entretien du Mac"
 license = "MIT"
 edition = "2021"
@@ -13,12 +13,16 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2", features = [] }
 
 [dependencies]
-tauri = { version = "2", features = [] }
+tauri = { version = "2", features = ["tray-icon", "image-png"] }
 tauri-plugin-opener = "2"
 tauri-plugin-dialog = "2"
 # Mises à jour (remplace Sparkle) et relance après installation
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
+# Surveillance en arrière-plan : notifications, ouverture à la connexion, heures calmes
+tauri-plugin-notification = "2"
+tauri-plugin-autostart = "2"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 # Pseudo-terminal du terminal intégré (remplace SwiftTerm côté système)
@@ -40,3 +44,5 @@ block2 = "0.6"
 # Wi-Fi (CoreWLAN) et autorisation de localisation, sans laquelle macOS masque le nom du réseau
 objc2-core-wlan = "0.3"
 objc2-core-location = "0.3"
+# Autorisation des notifications (le module de Tauri ne sait pas la lire)
+objc2-user-notifications = "0.3"

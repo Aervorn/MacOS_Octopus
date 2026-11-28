@@ -4,6 +4,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import i18next, { systemLanguage } from "../i18n";
+import { ipc } from "./ipc";
 
 export type ThemeChoice = "systeme" | "clair" | "noir" | "abyssal";
 export type LanguageChoice = "systeme" | "fr" | "en";
@@ -60,10 +61,17 @@ function applyTheme(choice: ThemeChoice) {
   document.documentElement.dataset.theme = theme;
 }
 
+let menuLanguage: string | null = null;
+
 function applyLanguage(choice: LanguageChoice) {
   const language = choice === "systeme" ? systemLanguage() : choice;
   document.documentElement.lang = language;
   if (i18next.language !== language) i18next.changeLanguage(language);
+  // Le menu de l'app (construit par Rust) suit la langue de l'interface
+  if (menuLanguage !== language) {
+    menuLanguage = language;
+    ipc.setMenuLanguage(language).catch(() => {});
+  }
 }
 
 /** À appeler une fois au lancement : applique les préférences et suit leurs changements. */

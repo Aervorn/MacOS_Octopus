@@ -90,6 +90,10 @@ Touch ID pour `sudo`, complétion du shell, et mises à jour de Mole : Octopus r
 
 Français ou anglais ; thèmes Clair, Noir, Abyssal ou comme macOS ; sections de la barre latérale et en-têtes des outils colorés par catégorie ; terminal intégré ([xterm.js](https://xtermjs.org)) pour la sortie en couleurs de Mole et ses écrans au clavier.
 
+### 🔔 Barre des menus et notifications
+
+Réglages › Surveillance : Octopus vérifie en arrière-plan ce que tu choisis, chaque vérification avec sa fréquence : mises à jour Homebrew (hors paquets épinglés et exclus), nouvelle version de Mole, espace disque faible (seuil réglable), vérifications de sécurité en alerte, nettoyage conseillé (aperçu de `mo clean`, seuil réglable), nouveaux éléments de démarrage (LaunchAgents et LaunchDaemons) et mises à jour de macOS. Une notification ne part que s'il y a du nouveau, et un clic dessus ouvre le bon outil. Option **barre des menus** : fermer la fenêtre la masque et retire Octopus du Dock, son icône résume ce qui attend ; ⌘Q le quitte toujours. Option **ouverture à la connexion** (démarrage sans fenêtre avec la barre des menus) et plage **ne pas déranger la nuit**. Tout est désactivé par défaut.
+
 ## 🧩 Compatibilité
 
 **macOS 14 (Sonoma) ou plus récent**, sur Mac Apple Silicon et Intel.
@@ -104,6 +108,7 @@ Français ou anglais ; thèmes Clair, Noir, Abyssal ou comme macOS ; sections de
 | **Mot de passe administrateur / Touch ID** | Les commandes qui demandent root (certaines vérifications, ports root, instantanés, `hosts`, éléments de démarrage du système, liste des appareils du réseau). | Seulement quand tu en lances une. Touch ID est utilisé s'il est activé pour `sudo`. |
 | **Localisation** (facultatif) | macOS ne donne le nom du réseau Wi-Fi qu'aux apps autorisées. Octopus ne lit jamais la position du Mac. | Quand tu cliques sur **Autoriser la localisation** dans la vue Réseau. |
 | **1Password** (facultatif) | Utiliser les clés de l'agent SSH de 1Password. | Quand une connexion SSH a besoin d'une clé. |
+| **Notifications** (facultatif) | Te prévenir quand la surveillance trouve quelque chose à faire. | Quand tu actives la surveillance, ou depuis **Réglages › Barre des menus et notifications**. |
 
 ## 🔒 Confidentialité
 
@@ -113,6 +118,7 @@ Octopus ne collecte et n'envoie rien sur toi : pas de compte, pas de statistique
 - ton adresse IP publique, dans la vue Réseau et seulement si tu la demandes ([ipify](https://www.ipify.org)) ;
 - le test de débit, seulement quand tu le lances (serveurs d'Apple, par l'outil `networkQuality` de macOS) ;
 - la liste publique des fabricants de l'IEEE, seulement si tu la télécharges (aucune adresse de tes appareils n'est envoyée) ;
+- les vérifications de la surveillance, si tu l'actives : les mêmes requêtes que la dernière version de Mole, Homebrew et `softwareupdate` ci-dessus ;
 - les mises à jour d'Octopus (ce dépôt GitHub) ;
 - les outils que tu lances (Homebrew, `softwareupdate`, ping, SSH…), exactement comme depuis le Terminal.
 
@@ -140,6 +146,16 @@ Octopus vérifie au lancement, puis une fois par jour, si une nouvelle version e
 Depuis une version 0.x (version Swift), la mise à jour vers la 1.0 s'installe comme d'habitude, et tes préférences (thème, langue, exclusions Homebrew) sont reprises.
 
 ## 📝 Historique des versions
+
+### 1.1.0
+- **Barre des menus et notifications** : Octopus surveille en arrière-plan les mises à jour Homebrew et Mole, l'espace disque, la sécurité, le nettoyage, les nouveaux éléments de démarrage et les mises à jour de macOS, chacun avec sa fréquence, et te prévient par une notification. Option pour le garder dans la barre des menus (sans icône dans le Dock), l'ouvrir à la connexion et ne pas te déranger la nuit.
+- Fenêtre « À propos d'Octopus » reprise de la version Swift : version, Mole, crédits et liens. Elle s'ouvre depuis le menu Octopus ou les réglages.
+- Menu de l'app en français ou en anglais, selon la langue choisie, avec « Réglages… » (⌘,).
+- La fenêtre retrouve sa taille et sa position au relancement.
+- Accueil et État du système : l'état de santé, la pression mémoire et l'état de la batterie sont traduits.
+- État du système en mode terminal : l'affichage ne défile plus en boucle (le terminal recevait une mauvaise taille).
+- Réglages cachés : cartes réparties en colonnes équilibrées, la page tient mieux sur un petit écran.
+- Instantanés Time Machine : barre d'actions plus claire, sans boutons inutiles quand il n'y a rien à supprimer.
 
 ### 1.0.0
 - **Nouvelle version d'Octopus**, réécrite avec [Tauri](https://tauri.app) (Rust et React) : interface redessinée, thèmes Clair, Noir et Abyssal, barre latérale colorée par catégorie.
