@@ -7,6 +7,7 @@ import { fileIcon, useIcons } from "../../lib/icons";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { ErrorBanner } from "../../ui/Card";
 import { Sheet } from "../../ui/Sheet";
+import { LoginItemsTab } from "./LoginItemsTab";
 
 type Scope = "user" | "allUsers" | "system";
 type State =
@@ -41,8 +42,28 @@ function stateColor(s: State): string {
   }
 }
 
-/** Éléments de démarrage (portage de LaunchItemsView.swift). */
+/**
+ * Éléments de démarrage : services en arrière-plan (LaunchAgents/Daemons) et apps ouvertes
+ * à l'ouverture de session (System Events, chargées seulement à l'ouverture de l'onglet).
+ */
 export function LaunchItemsView() {
+  const { tr } = useTr();
+  const [tab, setTab] = useState<"background" | "login">("background");
+  const tabs = [["background", "Services en arrière-plan"], ["login", "Ouverture de session"]] as const;
+  return (
+    <div className="page fill">
+      <div className="segmented" role="tablist" aria-label={tr("Éléments de démarrage")}>
+        {tabs.map(([id, label]) => (
+          <button key={id} role="tab" aria-selected={tab === id} className={tab === id ? "selected" : ""} onClick={() => setTab(id)}>{tr(label)}</button>
+        ))}
+      </div>
+      {tab === "background" ? <BackgroundItemsTab /> : <LoginItemsTab />}
+    </div>
+  );
+}
+
+/** LaunchAgents et LaunchDaemons (portage de LaunchItemsView.swift). */
+function BackgroundItemsTab() {
   const { tr } = useTr();
   const [items, setItems] = useState<LaunchItem[] | null>(null);
   const [scope, setScope] = useState<Scope | "all">("all");
@@ -177,7 +198,7 @@ export function LaunchItemsView() {
   const canDisable = chosen.some((i) => !isDisabled(i));
 
   return (
-    <div className="page fill">
+    <>
       <div className="ring-cards">
         <button className={`ring-card shortcut ${stateFilter === "all" && !problemsOnly ? "active" : ""}`} onClick={() => { setStateFilter("all"); setProblemsOnly(false); }}>
           <div className="ring-card-text"><span className="ring-card-label">{tr("Éléments")}</span><strong>{items ? items.length : "—"}</strong></div>
@@ -294,6 +315,6 @@ export function LaunchItemsView() {
       >
         <pre className="code-view selectable">{plist?.text}</pre>
       </Sheet>
-    </div>
+    </>
   );
 }

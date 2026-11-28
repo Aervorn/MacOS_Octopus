@@ -16,5 +16,8 @@
 	<!-- Accès au réseau local (macOS 15) : liste des appareils et analyse du réseau -->
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Octopus liste les appareils de ton réseau local (onglet Appareils de l'outil Réseau).</string>
+	<!-- Automatisation : lire et retirer les éléments « Ouvrir à l'ouverture de session » via System Events -->
+	<key>NSAppleEventsUsageDescription</key>
+	<string>Octopus lit la liste des apps ouvertes à l'ouverture de session et retire celles que tu choisis.</string>
 </dict>
 </plist>

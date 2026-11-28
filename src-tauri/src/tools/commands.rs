@@ -1,6 +1,6 @@
 //! Commandes Tauri des outils natifs. Les opérations lentes passent par un fil séparé.
 
-use super::{default_apps, homebrew, hosts, inspector, launch_items, netinfo, network, ports, security, snapshots, ssh, tweaks, Text};
+use super::{default_apps, homebrew, hosts, inspector, launch_items, login_items, netinfo, network, ports, security, snapshots, ssh, tweaks, Text};
 use crate::sys::icons::{self, IconCache};
 use std::collections::HashMap;
 use crate::sys::pty::{self, PtyEvent};
@@ -167,6 +167,18 @@ pub async fn launch_items_trash(paths: Vec<String>) -> Result<Vec<String>, Strin
 #[tauri::command]
 pub async fn launch_items_plist(path: String) -> Result<String, String> {
     blocking(move || launch_items::plist_text(&path)).await
+}
+
+// ---- Ouverture de session (System Events) ----
+
+#[tauri::command]
+pub async fn login_items_list() -> Result<Vec<login_items::LoginItem>, String> {
+    blocking(login_items::list).await
+}
+
+#[tauri::command]
+pub async fn login_items_remove(targets: Vec<login_items::Target>) -> Result<(), String> {
+    blocking(move || login_items::remove(&targets)).await
 }
 
 // ---- Apps par défaut ----

@@ -120,7 +120,7 @@
       "id": "startup",
       "category": "apps",
       "title": "Éléments de démarrage",
-      "subtitle": "LaunchAgents et LaunchDaemons installés par des apps",
+      "subtitle": "Services en arrière-plan et apps ouvertes à l'ouverture de session",
       "symbol": "power",
       "argv": [],
       "mode": "terminal",

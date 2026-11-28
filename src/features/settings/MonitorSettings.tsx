@@ -80,6 +80,7 @@ export function MonitorSettings() {
             <div className="tweak-text">
               <span>{tr("Garder Octopus dans la barre des menus")}</span>
               <span className="muted small">{tr("Fermer la fenêtre la masque et retire Octopus du Dock : il continue de surveiller ton Mac. ⌘Q le quitte.")}</span>
+              {settings.menuBar && <span className="muted small">{tr("Si Octopus se ferme quand tu fermes sa fenêtre, une app qui quitte automatiquement les apps sans fenêtre en est sans doute la cause : ajoute Octopus à ses exceptions.")}</span>}
             </div>
             <input type="checkbox" className="switch" checked={settings.menuBar} onChange={(e) => update({ menuBar: e.target.checked })} aria-label={tr("Garder Octopus dans la barre des menus")} />
           </div>

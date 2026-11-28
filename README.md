@@ -60,7 +60,7 @@ Your Mac's health score and its rings (CPU, memory, security, disk, battery), th
 - **Uninstall apps** (Mole): an app and all its related files.
 - **Slim universal apps** (Mole, Apple Silicon): removes the Intel code.
 - **Default apps**: which app opens which file type or link, and changing it, for one type or several at once. Extensions can be added to the list.
-- **Startup items**: LaunchAgents and LaunchDaemons installed by apps, with their signature and state; one-click filters (running, disabled, to check), enabling, disabling and moving several items to the Trash at once, and showing the plist.
+- **Startup items**: LaunchAgents and LaunchDaemons installed by apps, with their signature and state; one-click filters (running, disabled, to check), enabling, disabling and moving several items to the Trash at once, and showing the plist. **Login items** tab: apps that open at login, with those whose app can't be found flagged, and removal from the list in a few clicks.
 - **Homebrew**: outdated packages and one-click upgrades, installed formulae and casks (with each cask's app icon), services, cleanup and `autoremove`. Every package has its own sheet: versions, dependencies, packages that use it, size on disk and Homebrew's caveats. Octopus also detects and repairs a cask stuck on “already an App at…”. A package can be excluded from updates and brought back at any time; apps that update themselves are flagged and left out of “Update all”. Uninstalling can also erase the app's data (`--zap`), warns before removing a formula other packages need, and runs `autoremove` afterwards. A **Consistency** tab finds apps updated outside Homebrew (to resync them, or to make Homebrew forget them without touching the app), manually installed apps a cask could manage (to hand over one by one or in batches), and duplicate apps.
 
 ### 📊 System (Mole)
@@ -94,6 +94,8 @@ English or French; Light, Black, Abyssal or system themes; sidebar sections and 
 
 Settings › Monitoring: Octopus checks what you choose in the background, each check with its own frequency: Homebrew updates (except pinned and excluded packages), new Mole version, low disk space (adjustable threshold), security checks turning into warnings, suggested cleanup (`mo clean` preview, adjustable threshold), new startup items (LaunchAgents and LaunchDaemons) and macOS updates. A notification is only sent when something is new, and clicking it opens the right tool. **Menu bar** option: closing the window hides it and removes Octopus from the Dock, its icon sums up what is waiting; ⌘Q always quits. **Open at login** option (starts without a window when the menu bar is on) and a **do not disturb at night** period. Everything is off by default.
 
+- **Limitation:** an app that automatically quits apps with no open window will also quit Octopus when you close its window. Add Octopus to its exceptions to keep it in the menu bar.
+
 ## 🧩 Compatibility
 
 **macOS 14 (Sonoma) or later**, on Apple Silicon and Intel Macs.
@@ -109,6 +111,7 @@ Settings › Monitoring: Octopus checks what you choose in the background, each 
 | **Location** (optional) | macOS only gives the Wi-Fi network name to allowed apps. Octopus never reads your Mac's location. | When you click **Allow location access** in the Network view. |
 | **1Password** (optional) | Using the keys of the 1Password SSH agent. | When an SSH connection needs a key. |
 | **Notifications** (optional) | Let you know when monitoring finds something to do. | When you turn monitoring on, or from **Settings › Menu bar and notifications**. |
+| **System Events automation** (optional) | Reading and removing apps that open at login. | When you open the **Login items** tab of Startup items. |
 
 ## 🔒 Privacy
 
@@ -146,6 +149,11 @@ Octopus checks for a new version at launch, then once a day. A banner announces 
 From a 0.x version (the Swift version), the update to 1.0 installs as usual, and your preferences (theme, language, Homebrew exclusions) carry over.
 
 ## 📝 Changelog
+
+### 1.1.1
+- **Startup items**: new **Login items** tab, with the apps that open at login, the ones "Login Items" checks in Optimize. Apps that can't be found (leftovers from uninstalled apps) are flagged and can be removed from the list, even when several share the same name.
+- Text fields: no more automatic capitalization or correction in searches, host names or paths.
+- Menu bar: Settings explain why Octopus may quit along with its window (an app that quits apps without windows) and how to avoid it.
 
 ### 1.1.0
 - **Menu bar and notifications**: Octopus monitors Homebrew and Mole updates, disk space, security, cleanup, new startup items and macOS updates in the background, each at its own frequency, and notifies you. Options to keep it in the menu bar (no Dock icon), open it at login and not disturb you at night.

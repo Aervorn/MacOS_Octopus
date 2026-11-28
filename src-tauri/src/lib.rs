@@ -119,6 +119,8 @@ pub fn run() {
             tools::commands::launch_items_set_enabled,
             tools::commands::launch_items_trash,
             tools::commands::launch_items_plist,
+            tools::commands::login_items_list,
+            tools::commands::login_items_remove,
             tools::commands::default_apps_list,
             tools::commands::default_apps_check_extension,
             tools::commands::default_apps_set,

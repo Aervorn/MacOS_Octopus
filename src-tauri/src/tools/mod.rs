@@ -6,6 +6,7 @@ pub mod homebrew;
 pub mod hosts;
 pub mod inspector;
 pub mod launch_items;
+pub mod login_items;
 pub mod netinfo;
 pub mod network;
 pub mod ports;

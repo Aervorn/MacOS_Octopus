@@ -60,7 +60,7 @@ Le score de santé du Mac et ses anneaux (processeur, mémoire, sécurité, disq
 - **Désinstaller des apps** (Mole) : une app et tous ses fichiers associés.
 - **Alléger les apps universelles** (Mole, Apple Silicon) : retire le code Intel.
 - **Apps par défaut** : quelle app ouvre quel type de fichier ou de lien, et la changer, pour un type ou plusieurs d'un coup. Des extensions peuvent être ajoutées à la liste.
-- **Éléments de démarrage** : LaunchAgents et LaunchDaemons installés par des apps, avec leur signature et leur état ; filtres en un clic (en cours, désactivés, à vérifier), activation, désactivation et mise à la Corbeille de plusieurs éléments à la fois, affichage du plist.
+- **Éléments de démarrage** : LaunchAgents et LaunchDaemons installés par des apps, avec leur signature et leur état ; filtres en un clic (en cours, désactivés, à vérifier), activation, désactivation et mise à la Corbeille de plusieurs éléments à la fois, affichage du plist. Onglet **Ouverture de session** : les apps ouvertes à l'ouverture de session, celles dont l'app est introuvable signalées, et retrait de la liste en quelques clics.
 - **Homebrew** : paquets à mettre à jour et mise à jour en un clic, formules et casks installés (avec l'icône de l'app de chaque cask), services, nettoyage et `autoremove`. Chaque paquet a sa fiche : versions, dépendances, paquets qui l'utilisent, taille sur le disque et remarques de Homebrew. Octopus détecte et répare aussi un cask bloqué sur « already an App at… ». Un paquet peut être exclu des mises à jour et réintégré à tout moment ; les apps qui se mettent à jour seules sont signalées et laissées de côté par « Tout mettre à jour ». La désinstallation peut aussi effacer les données de l'app (`--zap`), prévient avant de retirer une formule dont d'autres paquets ont besoin, et lance `autoremove` ensuite. Un onglet **Cohérence** repère les apps mises à jour sans Homebrew (pour les resynchroniser, ou les faire oublier à Homebrew sans toucher à l'app), les apps installées à la main qu'un cask pourrait gérer (à lui confier une par une ou par lots), et les apps en double.
 
 ### 📊 Système (Mole)
@@ -94,6 +94,8 @@ Français ou anglais ; thèmes Clair, Noir, Abyssal ou comme macOS ; sections de
 
 Réglages › Surveillance : Octopus vérifie en arrière-plan ce que tu choisis, chaque vérification avec sa fréquence : mises à jour Homebrew (hors paquets épinglés et exclus), nouvelle version de Mole, espace disque faible (seuil réglable), vérifications de sécurité en alerte, nettoyage conseillé (aperçu de `mo clean`, seuil réglable), nouveaux éléments de démarrage (LaunchAgents et LaunchDaemons) et mises à jour de macOS. Une notification ne part que s'il y a du nouveau, et un clic dessus ouvre le bon outil. Option **barre des menus** : fermer la fenêtre la masque et retire Octopus du Dock, son icône résume ce qui attend ; ⌘Q le quitte toujours. Option **ouverture à la connexion** (démarrage sans fenêtre avec la barre des menus) et plage **ne pas déranger la nuit**. Tout est désactivé par défaut.
 
+- **Limite :** une app qui quitte automatiquement les apps sans fenêtre ouverte fermera aussi Octopus quand tu fermes sa fenêtre. Ajoute Octopus à ses exceptions pour le garder dans la barre des menus.
+
 ## 🧩 Compatibilité
 
 **macOS 14 (Sonoma) ou plus récent**, sur Mac Apple Silicon et Intel.
@@ -109,6 +111,7 @@ Réglages › Surveillance : Octopus vérifie en arrière-plan ce que tu choisis
 | **Localisation** (facultatif) | macOS ne donne le nom du réseau Wi-Fi qu'aux apps autorisées. Octopus ne lit jamais la position du Mac. | Quand tu cliques sur **Autoriser la localisation** dans la vue Réseau. |
 | **1Password** (facultatif) | Utiliser les clés de l'agent SSH de 1Password. | Quand une connexion SSH a besoin d'une clé. |
 | **Notifications** (facultatif) | Te prévenir quand la surveillance trouve quelque chose à faire. | Quand tu actives la surveillance, ou depuis **Réglages › Barre des menus et notifications**. |
+| **Automatisation de System Events** (facultatif) | Lire et retirer les apps ouvertes à l'ouverture de session. | Quand tu ouvres l'onglet **Ouverture de session** des éléments de démarrage. |
 
 ## 🔒 Confidentialité
 
@@ -146,6 +149,11 @@ Octopus vérifie au lancement, puis une fois par jour, si une nouvelle version e
 Depuis une version 0.x (version Swift), la mise à jour vers la 1.0 s'installe comme d'habitude, et tes préférences (thème, langue, exclusions Homebrew) sont reprises.
 
 ## 📝 Historique des versions
+
+### 1.1.1
+- **Éléments de démarrage** : nouvel onglet **Ouverture de session**, avec les apps ouvertes à l'ouverture de session, celles que contrôle « Login Items » dans Optimiser. Les apps introuvables (restes d'apps désinstallées) sont signalées et se retirent de la liste, même quand plusieurs portent le même nom.
+- Champs de texte : plus de majuscule ni de correction automatiques dans les recherches, noms d'hôtes ou chemins.
+- Barre des menus : les réglages expliquent pourquoi Octopus peut se fermer avec sa fenêtre (une app qui quitte les apps sans fenêtre) et comment l'éviter.
 
 ### 1.1.0
 - **Barre des menus et notifications** : Octopus surveille en arrière-plan les mises à jour Homebrew et Mole, l'espace disque, la sécurité, le nettoyage, les nouveaux éléments de démarrage et les mises à jour de macOS, chacun avec sa fréquence, et te prévient par une notification. Option pour le garder dans la barre des menus (sans icône dans le Dock), l'ouvrir à la connexion et ne pas te déranger la nuit.
