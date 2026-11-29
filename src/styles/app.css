@@ -31,7 +31,17 @@ h1, h2, p { margin: 0; }
   flex-direction: column;
   padding: 0 12px 10px;
   min-height: 0;
+  position: relative;
 }
+/* Largeur automatique : celle du plus long libellé, entre la largeur de base et 420 px */
+.sidebar.auto { width: max-content; min-width: var(--sidebar-width); max-width: 420px; }
+/* Le pied (état de Mole) suit la largeur sans l'imposer */
+.sidebar.auto .nav-footer { width: 0; min-width: 100%; box-sizing: border-box; }
+/* Réserve la largeur du libellé en gras (sélectionné) : la barre ne bouge pas au clic */
+.nav-label::after { content: attr(data-label); display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
+.sidebar-resizer { position: absolute; top: 0; right: -4px; bottom: 0; width: 8px; cursor: col-resize; z-index: 2; }
+.sidebar-resizer:hover, .resizing-sidebar .sidebar-resizer { background: linear-gradient(var(--border), var(--border)) center / 2px 100% no-repeat; }
+.resizing-sidebar { cursor: col-resize; user-select: none; }
 .nav-home, .nav-item {
   display: flex; align-items: center; gap: 10px;
   width: 100%; border: 0; background: transparent; text-align: left;
@@ -195,6 +205,8 @@ h1, h2, p { margin: 0; }
 .term-body .xterm-host, .term-body .xterm { height: 100%; }
 .term-empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: var(--space-4); text-align: center; color: #8a8a9c; }
 .term-empty strong { color: #c9c9d4; }
+.term-empty .button { margin-top: 8px; }
+.notice.mole-missing { background: var(--cat-orange-soft); color: var(--cat-orange-ink); font-weight: 600; }
 .spinner { width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, 0.2); border-top-color: var(--accent); animation: spin 0.8s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
@@ -588,6 +600,43 @@ h1, h2, p { margin: 0; }
 .device-cell .chip { padding: 1px 7px; }
 /* Colonne qui remplit la page : sa liste (.table-wrap.scroll) défile seule */
 .fill-column { flex: 1; min-height: 0; }
+/* Artefacts de projets : dossiers scannés par mo purge */
+.purge-paths { gap: 8px; }
+.purge-paths .toolbar h2 { margin: 0; }
+.purge-path-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.purge-path-list li { display: flex; align-items: center; gap: 8px; }
+.purge-path-list li.dimmed .link-button { opacity: 0.55; }
+.purge-path-list .icon-button:hover:not(:disabled) { background: var(--subtle); }
+/* VirusTotal */
+.vt-setup { max-width: 560px; }
+.vt-key-row { width: 100%; flex-wrap: nowrap; }
+.vt-table .item-cell-text .path { direction: ltr; }
+/* Résultat : un message d'erreur long passe à la ligne au lieu d'élargir le tableau */
+.vt-table td:nth-child(2) { white-space: normal; max-width: 420px; }
+.vt-actions { display: flex; align-items: center; justify-content: flex-end; gap: 4px; white-space: nowrap; }
+.vt-table td { vertical-align: middle; }
+.vt-progress { display: flex; flex-direction: column; gap: 4px; min-width: 220px; }
+.vt-progress .level-bar { max-width: 320px; }
+.vt-table .vt-error { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.vt-quotas { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; flex: none; }
+.vt-quota { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 12px; border: 1px solid var(--border); border-radius: var(--radius-md); min-width: 170px; }
+.vt-quota .item-cell-text { flex: 1; }
+.vt-quota .item-cell-text span { color: var(--text-muted); }
+.vt-service { display: inline-flex; align-items: center; gap: 8px; font-size: var(--text-sm); color: var(--text-muted); margin-right: 6px; }
+.vt-service .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--track); }
+.vt-service.up .dot { background: var(--level-ok); }
+.vt-service.down { color: var(--level-high); }
+.vt-service.down .dot { background: var(--level-high); }
+.vt-footer { display: flex; align-items: center; gap: 10px; flex: none; }
+.vt-report { display: flex; flex-direction: column; gap: 10px; }
+.vt-verdict { font-size: var(--text-lg); font-weight: 800; }
+.vt-verdict.ok { color: var(--level-ok); }
+.vt-verdict.warn { color: var(--level-warn); }
+.vt-verdict.danger { color: var(--level-high); }
+.vt-engines tr.vt-hit td { color: var(--level-high); font-weight: 600; }
+.vt-engines tr.vt-suspect td { color: var(--level-warn); }
+/* Plusieurs listes sous une barre fixe (Homebrew › Cohérence) : elles défilent ensemble */
+.fill-scroll { flex: 1; min-height: 180px; overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-3); }
 
 /* Mises à jour d'Octopus */
 .update-banner { display: flex; align-items: center; gap: 12px; margin: 10px 10px 0; padding: 10px 14px; border-radius: var(--radius-lg); background: var(--cat-blue-soft); color: var(--cat-blue-ink); }
@@ -597,6 +646,14 @@ h1, h2, p { margin: 0; }
 .update-progress span { display: block; height: 100%; background: var(--accent); transition: width 0.2s; }
 .update-settings { display: flex; align-items: center; gap: 14px; max-width: 640px; }
 .update-settings .item-cell-text { flex: 1; }
+.update-settings .update-app { width: 64px; flex: none; font-weight: 700; }
+/* « Désinstaller Mole… » : lien discret */
+.update-settings .link-button.subtle { color: var(--text-muted); font-weight: 500; flex: none; }
+.update-settings .link-button.subtle:hover:not(:disabled) { color: var(--danger); }
+/* Touch ID pour sudo, complétion du shell : état lu en ouvrant l'outil */
+.integration-status { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--subtle); margin-bottom: var(--space-3); }
+.integration-status.on > svg { color: var(--level-ok); }
+.integration-status.off > svg { color: var(--text-muted); }
 .update-notes { margin: 0 0 0 18px; color: var(--text-muted); }
 .ok-icon { color: var(--level-ok); flex: none; }
 .update-settings > svg { flex: none; }

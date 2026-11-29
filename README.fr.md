@@ -57,10 +57,10 @@ Le score de santé du Mac et ses anneaux (processeur, mémoire, sécurité, disq
 ### 🧹 Nettoyage (Mole)
 
 - **Nettoyer le disque** : caches, logs, fichiers temporaires et restes d'apps déjà désinstallées. Les chemins protégés sont modifiables.
-- **Artefacts de projets** : vieux artefacts de build (`node_modules`, `DerivedData`…), avec les dossiers à scanner.
+- **Artefacts de projets** : vieux artefacts de build (`node_modules`, `target`, `dist`, `.venv`…). Choisis les dossiers racines de tes projets avec le sélecteur de macOS, vois les dossiers que Mole scanne et retires-en si besoin.
 - **Fichiers d'installation** : `.dmg`, `.pkg`, `.iso`, `.xip`, `.zip` qui traînent.
 - **Instantanés Time Machine** : les copies locales et leur suppression, l'espace libre, et l'espace purgeable que macOS libère tout seul.
-- **Aperçu d'abord** : `--dry-run` est coché par défaut sur toutes les commandes qui suppriment ; une vraie exécution demande confirmation. La ligne de commande générée est toujours affichée avant le lancement.
+- **Aperçu d'abord** : `--dry-run` est coché par défaut sur toutes les commandes qui suppriment ; une vraie exécution demande confirmation. La ligne de commande générée est toujours affichée avant le lancement. Dans les Réglages, l'aperçu peut être décoché par défaut, outil par outil, pour les commandes que tu lances souvent pour de vrai.
 
 ### 📦 Gestion des apps
 
@@ -81,6 +81,7 @@ Le score de santé du Mac et ses anneaux (processeur, mémoire, sécurité, disq
 
 - **Vérifications** : SIP, volume système signé, politique de démarrage sécurisé, Gatekeeper, FileVault, coupe-feu, mises à jour automatiques, XProtect et ses derniers scans, firmware, et mises à jour macOS et de sécurité en attente (vérifiées à l'ouverture de la vue).
 - **Inspecteur d'app** : qui a signé une app, si elle vient de l'App Store ou est notarisée (une analyse automatique d'Apple, pas un examen), si elle est dans un bac à sable, sa quarantaine et ses droits (entitlements) ; retrait de l'attribut de quarantaine. Les vérifications brutes `spctl` et `codesign` peuvent aussi être lancées dans le terminal.
+- **VirusTotal** : dépose des fichiers (ou des apps) pour les faire vérifier par plus de 70 antivirus. Seule l'empreinte SHA-256 du fichier est envoyée ; un fichier que VirusTotal ne connaît pas peut être envoyé sur demande, après un avertissement, avec la progression de l'envoi et de l'analyse en direct. Rapport détaillé par antivirus, quotas du compte (heure, jour, mois). Demande une clé API [VirusTotal](https://www.virustotal.com) gratuite, gardée dans le Trousseau de macOS.
 
 ### 🧰 Outils
 
@@ -91,11 +92,11 @@ Le score de santé du Mac et ses anneaux (processeur, mémoire, sécurité, disq
 
 ### ⚙️ Mole lui-même
 
-Touch ID pour `sudo`, complétion du shell, et mises à jour de Mole : Octopus repère une nouvelle version et la met à jour avec Homebrew ou `mo update`, selon la façon dont Mole a été installé. Si Mole est absent, Octopus propose de l'installer.
+Touch ID pour `sudo` et complétion du shell, avec leur état affiché à l'ouverture de l'outil. Mises à jour de Mole : Octopus repère une nouvelle version et la met à jour avec Homebrew ou `mo update`, selon la façon dont Mole a été installé. **Réglages › Mises à jour** montre les versions d'Octopus et de Mole côte à côte (en vert si elles sont à jour, en orange si une mise à jour existe), et un lien discret pour désinstaller Mole. Si Mole est absent, Octopus le signale dans chaque outil de Mole et propose de l'installer.
 
 ### 🎨 Interface
 
-Français ou anglais ; thèmes Clair, Noir, Abyssal ou comme macOS ; sections de la barre latérale et en-têtes des outils colorés par catégorie ; terminal intégré ([xterm.js](https://xtermjs.org)) pour la sortie en couleurs de Mole et ses écrans au clavier.
+Français ou anglais ; thèmes Clair, Noir, Abyssal ou comme macOS ; sections de la barre latérale et en-têtes des outils colorés par catégorie, barre latérale à la largeur de son plus long libellé ou redimensionnée en tirant sur son bord ; terminal intégré ([xterm.js](https://xtermjs.org)) pour la sortie en couleurs de Mole et ses écrans au clavier.
 
 ### 🔔 Barre des menus et notifications
 
@@ -119,6 +120,7 @@ Réglages › Surveillance : Octopus vérifie en arrière-plan ce que tu choisis
 | **1Password** (facultatif) | Utiliser les clés de l'agent SSH de 1Password. | Quand une connexion SSH a besoin d'une clé. |
 | **Notifications** (facultatif) | Te prévenir quand la surveillance trouve quelque chose à faire. | Quand tu actives la surveillance, ou depuis **Réglages › Barre des menus et notifications**. |
 | **Automatisation de System Events** (facultatif) | Lire et retirer les apps ouvertes à l'ouverture de session. | Quand tu ouvres l'onglet **Ouverture de session** des éléments de démarrage. |
+| **Trousseau** (facultatif) | Garder ta clé API VirusTotal. | Quand tu enregistres la clé dans l'outil VirusTotal. |
 
 ## 🔒 Confidentialité
 
@@ -126,6 +128,7 @@ Octopus ne collecte et n'envoie rien sur toi : pas de compte, pas de statistique
 
 - la dernière version de Mole (GitHub) ;
 - ton adresse IP publique, dans la vue Réseau et seulement si tu la demandes ([ipify](https://www.ipify.org)) ;
+- VirusTotal, seulement dans l'outil VirusTotal et avec ta clé API : l'empreinte SHA-256 des fichiers que tu vérifies, les quotas de ton compte, et un fichier lui-même seulement si tu choisis de l'envoyer (il devient alors accessible aux partenaires de VirusTotal) ;
 - le test de débit, seulement quand tu le lances (serveurs d'Apple, par l'outil `networkQuality` de macOS) ;
 - la liste publique des fabricants de l'IEEE, seulement si tu la télécharges (aucune adresse de tes appareils n'est envoyée) ;
 - les vérifications de la surveillance, si tu l'actives : les mêmes requêtes que la dernière version de Mole, Homebrew et `softwareupdate` ci-dessus ;
@@ -156,6 +159,19 @@ Octopus vérifie au lancement, puis une fois par jour, si une nouvelle version e
 Depuis une version 0.x (version Swift), la mise à jour vers la 1.0 s'installe comme d'habitude, et tes préférences (thème, langue, exclusions Homebrew) sont reprises.
 
 ## 📝 Historique des versions
+
+### 1.2.0
+- **VirusTotal** : nouvel outil de la section Sécurité. Dépose des fichiers ou des apps pour les faire vérifier par plus de 70 antivirus : seule l'empreinte du fichier est envoyée. Un fichier inconnu peut être envoyé sur demande, avec la progression de l'envoi en direct (pourcentage, vitesse, temps restant) et l'avancement de l'analyse. Rapport détaillé par antivirus, quotas du compte, clé API gardée dans le Trousseau.
+- **Artefacts de projets** : choisis les dossiers racines de tes projets avec le sélecteur de macOS, vois les dossiers que Mole scanne et retires-en si besoin.
+- **Réglages** : l'aperçu `--dry-run` peut être décoché par défaut, outil par outil. Une vraie exécution demande toujours confirmation.
+- **Réglages › Mises à jour** : la version de Mole à côté de celle d'Octopus, en vert si elle est à jour et en orange si une mise à jour existe, avec les boutons d'installation et de mise à jour. « Désinstaller Mole » arrive ici, en lien discret, et quitte la barre latérale.
+- **Touch ID pour sudo** et **Complétion du shell** : l'état s'affiche dès l'ouverture de l'outil. Le bouton « État » disparaît.
+- Barre latérale : sa largeur s'adapte au plus long libellé (« Alléger les apps universelles » n'est plus coupé), et elle se redimensionne en tirant sur son bord (double-clic pour revenir à la largeur automatique).
+- Homebrew : les listes défilent seules, les onglets, les boutons et les en-têtes de colonnes restent visibles.
+- Mole absent : chaque outil de Mole affiche un bandeau orange avec un bouton « Installer Mole ».
+- Terminal : quand une commande attend dans un autre outil (une confirmation, un mot de passe), un bouton mène à elle.
+- La dernière version de Mole est revérifiée après l'installation de Mole, ou si GitHub n'avait pas répondu au lancement.
+- Fenêtre « À propos » : formulation corrigée (« il pilote l'outil en ligne de commande Mole installé sur ton Mac »).
 
 ### 1.1.2
 - Barre des menus : le nombre de mises à jour Homebrew suit ce qu'affiche l'outil Homebrew. Les mises à jour faites entre deux vérifications et les paquets exclus entre-temps n'y restent plus.

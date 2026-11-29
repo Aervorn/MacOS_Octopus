@@ -1,6 +1,6 @@
 //! Commandes Tauri des outils natifs. Les opérations lentes passent par un fil séparé.
 
-use super::{default_apps, homebrew, hosts, inspector, launch_items, login_items, netinfo, network, ports, security, snapshots, ssh, tweaks, Text};
+use super::{default_apps, homebrew, hosts, inspector, launch_items, login_items, netinfo, network, ports, security, snapshots, ssh, tweaks, virustotal, Text};
 use crate::sys::icons::{self, IconCache};
 use std::collections::HashMap;
 use crate::sys::pty::{self, PtyEvent};
@@ -84,6 +84,59 @@ pub async fn inspector_remove_quarantine(path: String) -> Result<(), String> {
 #[tauri::command]
 pub fn inspector_terminal(app: AppHandle, path: String, cols: u16, rows: u16, on_event: Channel<PtyEvent>) -> Result<u32, String> {
     pty::spawn(&app, &inspector::terminal_checks(&path)?, cols, rows, on_event)
+}
+
+// ---- VirusTotal ----
+
+#[tauri::command]
+pub async fn vt_key_saved() -> Result<bool, String> {
+    blocking(|| Ok(virustotal::key_saved())).await
+}
+
+#[tauri::command]
+pub async fn vt_key_set(key: String) -> Result<(), String> {
+    blocking(move || virustotal::key_set(&key)).await
+}
+
+#[tauri::command]
+pub async fn vt_key_delete() -> Result<(), String> {
+    blocking(virustotal::key_delete).await
+}
+
+/// Empreinte SHA-256 (rien n'est envoyé).
+#[tauri::command]
+pub async fn vt_hash(path: String) -> Result<virustotal::Hashed, String> {
+    blocking(move || virustotal::hash(&path)).await
+}
+
+/// Rapport de VirusTotal pour une empreinte. Attend son tour : 4 requêtes par minute.
+#[tauri::command]
+pub async fn vt_lookup(sha256: String) -> Result<virustotal::Lookup, String> {
+    blocking(move || virustotal::lookup(&sha256)).await
+}
+
+/// Envoie le fichier à VirusTotal (confirmé par l'utilisateur) ; renvoie l'identifiant de l'analyse.
+/// La progression arrive environ une fois par seconde ; `job` sert à annuler.
+#[tauri::command]
+pub async fn vt_upload(path: String, job: String, on_progress: Channel<virustotal::UploadEvent>) -> Result<String, String> {
+    blocking(move || virustotal::upload(&path, &job, &|p| { let _ = on_progress.send(p); })).await
+}
+
+/// Requêtes utilisées et autorisées par heure, jour et mois.
+#[tauri::command]
+pub async fn vt_quotas() -> Result<virustotal::Quotas, String> {
+    blocking(virustotal::quotas).await
+}
+
+/// Annule un envoi en cours.
+#[tauri::command]
+pub async fn vt_cancel(job: String) -> Result<(), String> {
+    blocking(move || { virustotal::cancel(&job); Ok(()) }).await
+}
+
+#[tauri::command]
+pub async fn vt_analysis(id: String) -> Result<virustotal::AnalysisState, String> {
+    blocking(move || virustotal::analysis(&id)).await
 }
 
 // ---- Réseau ----

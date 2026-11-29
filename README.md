@@ -57,10 +57,10 @@ Your Mac's health score and its rings (CPU, memory, security, disk, battery), th
 ### 🧹 Cleanup (Mole)
 
 - **Clean the disk**: caches, logs, temporary files and leftovers of apps already uninstalled. Protected paths can be edited.
-- **Project artifacts**: old build artifacts (`node_modules`, `DerivedData`…), with the folders to scan.
+- **Project artifacts**: old build artifacts (`node_modules`, `target`, `dist`, `.venv`…). Pick the root folders of your projects with the macOS file picker, see which folders Mole scans, and remove any of them.
 - **Installer files**: `.dmg`, `.pkg`, `.iso`, `.xip`, `.zip` lying around.
 - **Time Machine snapshots**: local snapshots and their deletion, free space, and the purgeable space macOS frees on its own.
-- **Preview first**: `--dry-run` is checked by default on every command that deletes; a real run asks for confirmation. The generated command line is always shown before launch.
+- **Preview first**: `--dry-run` is checked by default on every command that deletes; a real run asks for confirmation. The generated command line is always shown before launch. In Settings, the preview can be turned off by default, tool by tool, for the commands you often run for real.
 
 ### 📦 App management
 
@@ -68,7 +68,7 @@ Your Mac's health score and its rings (CPU, memory, security, disk, battery), th
 - **Slim universal apps** (Mole, Apple Silicon): removes the Intel code.
 - **Default apps**: which app opens which file type or link, and changing it, for one type or several at once. Extensions can be added to the list.
 - **Startup items**: LaunchAgents and LaunchDaemons installed by apps, with their signature and state; one-click filters (running, disabled, to check), enabling, disabling and moving several items to the Trash at once, and showing the plist. **Login items** tab: apps that open at login, with those whose app can't be found flagged, and removal from the list in a few clicks.
-- **Homebrew**: outdated packages and one-click upgrades, installed formulae and casks (with each cask's app icon), services, cleanup and `autoremove`. Every package has its own sheet: versions, dependencies, packages that use it, size on disk and Homebrew's caveats. Octopus also detects and repairs a cask stuck on “already an App at…”. A package can be excluded from updates and brought back at any time; apps that update themselves are flagged and left out of “Update all”. Uninstalling can also erase the app's data (`--zap`), warns before removing a formula other packages need, and runs `autoremove` afterwards. A **Consistency** tab finds apps updated outside Homebrew (to resync them, or to make Homebrew forget them without touching the app), manually installed apps a cask could manage (to hand over one by one or in batches), and duplicate apps.
+- **Homebrew**: outdated packages and one-click upgrades, installed formulae and casks (with each cask's app icon), services, cleanup and `autoremove`. Every package has its own sheet: versions, dependencies, packages that use it, size on disk and Homebrew's caveats. Octopus also detects and repairs a cask stuck on “already an App at…”. A package can be excluded from updates and brought back at any time; apps that update themselves are flagged and left out of “Update all”. Uninstalling can also erase the app's data (`--zap`), warns before removing a formula other packages need, and runs `autoremove` afterwards. A **Consistency** tab finds apps updated outside Homebrew (to resync them, or to make Homebrew forget them without touching the app), manually installed apps a cask could manage (to hand over one by one or in batches), and duplicate apps. Lists scroll on their own: tabs and buttons stay in view.
 
 ### 📊 System (Mole)
 
@@ -81,6 +81,7 @@ Your Mac's health score and its rings (CPU, memory, security, disk, battery), th
 
 - **Checks**: SIP, signed system volume, boot security policy, Gatekeeper, FileVault, firewall, automatic updates, XProtect and its last scans, firmware, and pending macOS and security updates (checked when the view opens).
 - **App inspector**: who signed an app, whether it comes from the App Store or is notarized (an automated scan by Apple, not a review), whether it's sandboxed, its quarantine and entitlements; removing the quarantine attribute. The raw `spctl` and `codesign` checks can also be run in the terminal.
+- **VirusTotal**: drop files (or apps) to have them checked by over 70 antivirus engines. Only the file's SHA-256 hash is sent; a file VirusTotal doesn't know can be uploaded on request, after a warning, with live upload and analysis progress. Detailed report per engine, account quotas (hour, day, month). Needs a free [VirusTotal](https://www.virustotal.com) API key, kept in the macOS Keychain.
 
 ### 🧰 Tools
 
@@ -91,11 +92,11 @@ Your Mac's health score and its rings (CPU, memory, security, disk, battery), th
 
 ### ⚙️ Mole itself
 
-Touch ID for `sudo`, shell completion, and Mole updates: Octopus spots a new version and updates it with Homebrew or `mo update`, depending on how Mole was installed. If Mole is missing, Octopus offers to install it.
+Touch ID for `sudo` and shell completion, with their current state shown when the tool opens. Mole updates: Octopus spots a new version and updates it with Homebrew or `mo update`, depending on how Mole was installed. **Settings › Updates** shows Octopus and Mole versions side by side (green when up to date, orange when an update is available), and a discreet link to uninstall Mole. If Mole is missing, Octopus says so in every Mole tool and offers to install it.
 
 ### 🎨 Interface
 
-English or French; Light, Black, Abyssal or system themes; sidebar sections and tool headers colored by category; an embedded terminal ([xterm.js](https://xtermjs.org)) for Mole's colored output and keyboard-driven screens.
+English or French; Light, Black, Abyssal or system themes; sidebar sections and tool headers colored by category, the sidebar fitting its longest label or resized by dragging its edge; an embedded terminal ([xterm.js](https://xtermjs.org)) for Mole's colored output and keyboard-driven screens.
 
 ### 🔔 Menu bar and notifications
 
@@ -119,6 +120,7 @@ Settings › Monitoring: Octopus checks what you choose in the background, each 
 | **1Password** (optional) | Using the keys of the 1Password SSH agent. | When an SSH connection needs a key. |
 | **Notifications** (optional) | Let you know when monitoring finds something to do. | When you turn monitoring on, or from **Settings › Menu bar and notifications**. |
 | **System Events automation** (optional) | Reading and removing apps that open at login. | When you open the **Login items** tab of Startup items. |
+| **Keychain** (optional) | Keeping your VirusTotal API key. | When you save the key in the VirusTotal tool. |
 
 ## 🔒 Privacy
 
@@ -126,6 +128,7 @@ Octopus collects nothing and sends nothing about you: no account, no analytics, 
 
 - the latest Mole version (GitHub);
 - your public IP address, in the Network view and only when you ask for it ([ipify](https://www.ipify.org));
+- VirusTotal, only in the VirusTotal tool and with your API key: the SHA-256 hash of the files you check, your account quotas, and a file itself only if you choose to upload it (it then becomes available to VirusTotal's partners);
 - the speed test, only when you run it (Apple's servers, through macOS's `networkQuality` tool);
 - the IEEE's public vendor list, only if you download it (none of your devices' addresses are sent);
 - monitoring checks, if you turn it on: the same requests as the latest Mole version, Homebrew and `softwareupdate` above;
@@ -156,6 +159,19 @@ Octopus checks for a new version at launch, then once a day. A banner announces 
 From a 0.x version (the Swift version), the update to 1.0 installs as usual, and your preferences (theme, language, Homebrew exclusions) carry over.
 
 ## 📝 Changelog
+
+### 1.2.0
+- **VirusTotal**: new Security tool. Drop files or apps to have them checked by over 70 antivirus engines: only the file's hash is sent. An unknown file can be uploaded on request, with live upload progress (percentage, speed, time left) and analysis progress. Detailed report per engine, account quotas, and the API key kept in the Keychain.
+- **Project artifacts**: choose the root folders of your projects with the macOS file picker, see the folders Mole scans and remove any of them.
+- **Settings**: the `--dry-run` preview can be turned off by default, tool by tool. A real run still asks for confirmation.
+- **Settings › Updates**: Mole's version next to Octopus's, in green when up to date and orange when an update is available, with install and update buttons. "Uninstall Mole" moves here, as a discreet link, and leaves the sidebar.
+- **Touch ID for sudo** and **Shell completion**: the current state shows up as soon as the tool opens. The "Status" button is gone.
+- Sidebar: its width fits the longest label ("Slim universal apps" is no longer cut off), and it can be resized by dragging its edge (double-click to go back to automatic).
+- Homebrew: lists scroll on their own, tabs, buttons and column headers stay in view.
+- Mole missing: every Mole tool shows an orange banner with an "Install Mole" button.
+- Terminal: when a command waits in another tool (a confirmation, a password), a button takes you to it.
+- The latest Mole version is checked again after installing Mole, or if GitHub didn't answer at launch.
+- "About" window: clearer wording ("it drives the Mole command-line tool installed on your Mac").
 
 ### 1.1.2
 - Menu bar: the number of Homebrew updates follows what the Homebrew tool shows. Updates made between two checks and packages excluded in the meantime no longer linger there.

@@ -44,7 +44,7 @@ export function HomeView() {
       action: tr("Autoriser…"), color: "orange", run: () => { openUrl(FULL_DISK_ACCESS_URL).catch(() => {}); } });
   }
   if (mole?.state === "missing") {
-    todos.push({ id: "install", title: tr("Mole n'est pas installé"), detail: tr("Nécessaire pour le nettoyage et l'état du Mac"), action: tr("Installer"), color: "green",
+    todos.push({ id: "install", title: tr("Mole n'est pas installé"), detail: tr("Nécessaire pour le nettoyage et l'état du Mac"), action: tr("Installer"), color: "orange",
       run: () => start(tr("Installation de Mole"), selection, ipc.moleInstall(), refreshMole) });
   }
   const newer = moleUpdate(mole, latestMole);

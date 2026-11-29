@@ -39,6 +39,8 @@ pub struct Command {
     pub native_view: Option<String>,
     pub destructive: Option<bool>,
     pub requires_apple_silicon: Option<bool>,
+    /// Absente de la barre latérale, lancée d'ailleurs (« Désinstaller Mole » : lien des Réglages).
+    pub hidden: Option<bool>,
     pub positional: Option<Positional>,
     pub options: Option<Vec<CommandOption>>,
     pub actions: Option<Vec<Action>>,
@@ -115,6 +117,13 @@ mod tests {
                 command.id
             );
         }
+    }
+
+    #[test]
+    fn mole_removal_is_only_in_settings() {
+        let manifest = bundled().unwrap();
+        let remove = manifest.commands.iter().find(|c| c.id == "remove").expect("commande remove");
+        assert_eq!(remove.hidden, Some(true));
     }
 
     #[test]

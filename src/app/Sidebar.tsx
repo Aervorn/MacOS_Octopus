@@ -2,15 +2,57 @@ import { ChevronRight, House, Settings } from "lucide-react";
 import { useTr } from "../i18n";
 import { ipc } from "../lib/ipc";
 import { useSession } from "../terminal/session";
+import { useSettings } from "../lib/settings";
 import { HOME, SETTINGS, moleUpdate, useApp, visibleCommands } from "./store";
+
+/** Bornes de la largeur choisie à la souris (px). */
+const MIN_WIDTH = 200;
+const MAX_WIDTH = 420;
+
+/** Bord droit de la barre latérale : glisser pour la redimensionner, double-clic pour la largeur automatique. */
+function SidebarResizer() {
+  const { tr } = useTr();
+  const { sidebarWidth, setSidebarWidth } = useSettings();
+
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const handle = e.currentTarget;
+    const sidebar = handle.parentElement!;
+    const startX = e.clientX;
+    const startWidth = sidebar.getBoundingClientRect().width;
+    handle.setPointerCapture(e.pointerId);
+    document.body.classList.add("resizing-sidebar");
+    const move = (ev: PointerEvent) => {
+      setSidebarWidth(Math.round(Math.min(MAX_WIDTH, Math.max(MIN_WIDTH, startWidth + ev.clientX - startX))));
+    };
+    const end = () => {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", end);
+      handle.removeEventListener("pointercancel", end);
+      document.body.classList.remove("resizing-sidebar");
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", end);
+    handle.addEventListener("pointercancel", end);
+  };
+
+  return (
+    <div className="sidebar-resizer" role="separator" aria-orientation="vertical" aria-label={tr("Largeur de la barre latérale")}
+         title={tr("Glisse pour redimensionner, double-clique pour la largeur automatique")}
+         aria-valuenow={sidebarWidth ?? undefined} aria-valuemin={MIN_WIDTH} aria-valuemax={MAX_WIDTH}
+         onPointerDown={onPointerDown} onDoubleClick={() => setSidebarWidth(null)} />
+  );
+}
 
 /** Barre latérale : l'accueil, puis une section par catégorie du manifeste. */
 export function Sidebar() {
   const { tr } = useTr();
   const { manifest, info, mole, selection, select } = useApp();
+  const width = useSettings((s) => s.sidebarWidth);
 
   return (
-    <nav className="sidebar" aria-label={tr("Outils")}>
+    <nav className={`sidebar ${width === null ? "auto" : ""}`} style={width === null ? undefined : { width }} aria-label={tr("Outils")}>
       <div className="titlebar" data-tauri-drag-region />
       <button className={`nav-home ${selection === HOME ? "selected" : ""}`} onClick={() => select(HOME)}>
         <span className="nav-home-chip"><House size={15} strokeWidth={2.2} aria-hidden="true" /></span>
@@ -31,9 +73,10 @@ export function Sidebar() {
                   className={`nav-item ${selection === command.id ? "selected" : ""}`}
                   onClick={() => select(command.id)}
                   aria-current={selection === command.id ? "page" : undefined}
+                  title={tr(command.title)}
                 >
                   <span className="nav-chip"><ChevronRight size={12} strokeWidth={3} aria-hidden="true" /></span>
-                  <span className="nav-label">{tr(command.title)}</span>
+                  <span className="nav-label" data-label={tr(command.title)}>{tr(command.title)}</span>
                 </button>
               ))}
             </section>
@@ -47,6 +90,7 @@ export function Sidebar() {
           <Settings size={16} aria-hidden="true" />
         </button>
       </footer>
+      <SidebarResizer />
     </nav>
   );
 }

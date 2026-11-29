@@ -29,6 +29,8 @@ export type Command = {
   nativeView: string | null;
   destructive: boolean | null;
   requiresAppleSilicon: boolean | null;
+  /** Absente de la barre latérale (lancée d'ailleurs) */
+  hidden: boolean | null;
   positional: { type: OptionType; label: string; multiple: boolean | null } | null;
   options: CommandOption[] | null;
   actions: { id: string; title: string; argv: string[] }[] | null;
@@ -58,6 +60,13 @@ export type PtyEvent =
   | { event: "output"; data: { data: string } }
   | { event: "exit"; data: { code: number | null; signal: string | null } };
 
+/** Shells où la complétion de mo est installée, et shell de session. */
+export type CompletionStatus = { shells: string[]; loginShell: string | null };
+
+/** Dossiers scannés par `mo purge` : `custom` vide, Mole prend ses dossiers habituels. */
+export type PurgePaths = { custom: PurgeFolder[]; defaults: PurgeFolder[] };
+export type PurgeFolder = { path: string; exists: boolean };
+
 /** Les lancements renvoient l'identifiant de la session du terminal. */
 type Launch = (cols: number, rows: number, onEvent: Channel<PtyEvent>) => Promise<number>;
 
@@ -68,6 +77,11 @@ export const ipc = {
   moleDetect: () => invoke<MoleState>("mole_detect"),
   moleLatest: () => invoke<string | null>("mole_latest"),
   molePreview: (commandId: string, input: CommandInput) => invoke<Preview>("mole_preview", { commandId, input }),
+
+  moleTouchidStatus: () => invoke<boolean>("mole_touchid_status"),
+  moleCompletionStatus: () => invoke<CompletionStatus>("mole_completion_status"),
+  molePurgePathsGet: () => invoke<PurgePaths>("mole_purge_paths_get"),
+  molePurgePathsSet: (paths: string[]) => invoke<PurgePaths>("mole_purge_paths_set", { paths }),
 
   moleRun: (commandId: string, input: CommandInput, actionId: string | null): Launch =>
     (cols, rows, onEvent) => invoke<number>("mole_run", { commandId, input, actionId, cols, rows, onEvent }),

@@ -173,6 +173,30 @@ pub async fn mole_history(cache: State<'_, MoleCache>, limit: u32) -> Result<ser
         .map_err(|e| e.to_string())?
 }
 
+/// Touch ID pour sudo activé (ligne pam_tid.so), comme `mo touchid status`.
+#[tauri::command]
+pub async fn mole_touchid_status() -> Result<bool, String> {
+    tauri::async_runtime::spawn_blocking(crate::mole::integrations::touchid_enabled).await.map_err(|e| e.to_string())
+}
+
+/// Shells où la complétion de `mo` est installée.
+#[tauri::command]
+pub async fn mole_completion_status() -> Result<crate::mole::integrations::Completion, String> {
+    tauri::async_runtime::spawn_blocking(crate::mole::integrations::completion).await.map_err(|e| e.to_string())
+}
+
+/// Dossiers scannés par `mo purge` (~/.config/mole/purge_paths).
+#[tauri::command]
+pub async fn mole_purge_paths_get() -> Result<crate::mole::purge_paths::PurgePaths, String> {
+    tauri::async_runtime::spawn_blocking(crate::mole::purge_paths::read).await.map_err(|e| e.to_string())?
+}
+
+/// Remplace les dossiers scannés par `mo purge` ; liste vide : dossiers habituels de Mole.
+#[tauri::command]
+pub async fn mole_purge_paths_set(paths: Vec<String>) -> Result<crate::mole::purge_paths::PurgePaths, String> {
+    tauri::async_runtime::spawn_blocking(move || crate::mole::purge_paths::write(paths)).await.map_err(|e| e.to_string())?
+}
+
 /// Préférences de la version Swift (reprises une fois, au premier lancement de la version Tauri).
 #[tauri::command]
 pub async fn swift_preferences() -> Result<Option<crate::sys::swift_prefs::SwiftPrefs>, String> {

@@ -2873,7 +2873,7 @@ dependencies = [
 
 [[package]]
 name = "octopus"
-version = "1.1.2"
+version = "1.2.0"
 dependencies = [
  "base64 0.22.1",
  "block2",
@@ -2888,6 +2888,7 @@ dependencies = [
  "plist",
  "portable-pty",
  "rayon",
+ "security-framework",
  "serde",
  "serde_json",
  "tauri",

@@ -66,7 +66,7 @@ export function HomebrewView() {
   ];
 
   return (
-    <div className="page">
+    <div className="page fill">
       <div className="toolbar wrap">
         <div className="segmented" role="tablist" aria-label="Homebrew">
           {tabs.map(([id, label, count]) => (
@@ -152,7 +152,7 @@ function UpdatesTab({ status, terminal, reload, setError, running, showInfo }: {
   const exclude = (ids: string[]) => { setExcluded([...new Set([...excluded, ...ids])]); setSelected(new Set()); };
 
   return (
-    <div className="settings-group">
+    <div className="settings-group fill-column">
       <div className="toolbar wrap">
         <button className="button" onClick={check} disabled={checking}>{checking ? <span className="spinner dark" /> : <RefreshCw size={14} aria-hidden="true" />}{checking ? "brew update…" : tr("Rechercher les mises à jour")}</button>
         {checkedAt && <span className="muted small">{tr("Vérifié à {{0}}", checkedAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }))}</span>}
@@ -176,7 +176,7 @@ function UpdatesTab({ status, terminal, reload, setError, running, showInfo }: {
       {visible.length === 0 ? (
         <div className="empty-state"><CircleCheck size={28} /><strong>{tr("Tout est à jour")}</strong><p>{tr("D'après la dernière liste téléchargée. « Rechercher les mises à jour » la rafraîchit (brew update).")}</p></div>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap scroll">
           <table className="table">
             <thead><tr><th /><th>{tr("Paquet")}</th><th>{tr("Installée")}</th><th /><th>{tr("Disponible")}</th><th /></tr></thead>
             <tbody>
@@ -270,7 +270,7 @@ function InstalledTab({ status, terminal, running, showInfo }: { status: Status;
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   return (
-    <div className="settings-group">
+    <div className="settings-group fill-column">
       <div className="toolbar wrap">
         <div className="segmented" role="radiogroup">
           {([["all", "Tout"], ["formula", "Formules"], ["cask", "Apps"]] as const).map(([id, label]) => (
@@ -293,7 +293,7 @@ function InstalledTab({ status, terminal, running, showInfo }: { status: Status;
         <button className="button small danger-outline" disabled={!chosen.length || running} onClick={() => setUninstalling(chosen)}><Trash2 size={13} aria-hidden="true" />{chosen.length > 1 ? tr("Désinstaller les {{0}}…", chosen.length) : tr("Désinstaller…")}</button>
       </div>
       {filtered.length === 0 ? <p className="empty-state">{tr("Aucun résultat")}</p> : (
-        <div className="table-wrap">
+        <div className="table-wrap scroll">
           <table className="table">
             <thead><tr><th /><th>{tr("Paquet")}</th><th>Version</th><th>{tr("Installé le")}</th><th /></tr></thead>
             <tbody>
@@ -415,72 +415,74 @@ function CoherenceTab({ status, terminal, reload, setError, setMessage, running 
   };
 
   return (
-    <div className="settings-group">
+    <div className="settings-group fill-column">
       <div className="toolbar">
         <span className="muted small">{tr("Compare ce que Homebrew a noté avec les apps vraiment présentes dans /Applications et ~/Applications.")}</span>
         <span className="grow" />
         <button className="button" onClick={scan} disabled={scanning}>{scanning ? <span className="spinner dark" /> : <RefreshCw size={14} aria-hidden="true" />}{tr("Analyser à nouveau")}</button>
       </div>
+      <div className="fill-scroll">
 
-      <h2 className="settings-title">{tr("Homebrew pas à jour")}</h2>
-      <p className="muted small">{tr("Apps mises à jour sans Homebrew (DMG installé à la main…) : Homebrew croit qu'elles ont encore l'ancienne version.")}</p>
-      {drifts.length === 0 ? <p className="ok-line"><CircleCheck size={15} />{tr("Homebrew connaît la bonne version de chaque app.")}</p> : (
-        <div className="coherence-list">{drifts.map((d) => (
-          <div key={d.id} className="coherence-row">
-            {icon(d.appPath)}
-            <div className="item-cell-text"><span className="name">{d.cask}</span><span className="muted small">{tr("Homebrew : {{0}} · sur le Mac : {{1}}", d.recorded, d.actual)}</span></div>
-            <button className="button small" disabled={running} title={tr("Retélécharge la dernière version avec Homebrew pour qu'il note la bonne version")} onClick={() => terminal(`brew upgrade --cask ${d.cask}`, { action: "upgradeCask", id: d.id })}>{tr("Resynchroniser")}</button>
-            <button className="button small" title={tr("Homebrew ne gère plus cette app. L'app elle-même n'est pas touchée.")} onClick={() => setForgetting(d)}>{tr("Oublier dans Homebrew…")}</button>
-          </div>
-        ))}</div>
-      )}
-      {selfDrifts > 0 && <p className="muted small">{tr("{{0}} app(s) qui se mettent à jour seules ont aussi une autre version que celle notée par Homebrew : c'est normal, rien à faire.", selfDrifts)}</p>}
-
-      <h2 className="settings-title">{tr("Installées hors Homebrew")}</h2>
-      <p className="muted small">{tr("Apps installées à la main alors qu'un cask existe. Confiées à Homebrew, elles apparaîtront dans les mises à jour. Les apps du Mac App Store et d'Apple sont ignorées.")}</p>
-      {!coherence && scanning && <p className="loading">{tr("Chargement")}</p>}
-      {coherence?.catalogMissing && <div className="notice">{tr("Catalogue des casks introuvable : « Rechercher les mises à jour » dans l'onglet Mises à jour le télécharge.")}</div>}
-      {coherence && !coherence.catalogMissing && coherence.adoptable.length === 0 && <p className="ok-line"><CircleCheck size={15} />{tr("Aucune app installée à la main n'a de cask.")}</p>}
-      {adoptable.length > 0 && (
-        <div className="toolbar wrap">
-          <label className="toggle">
-            <input type="checkbox" checked={picked.size === adoptable.length} onChange={(e) => setPicked(e.target.checked ? new Set(adoptable.map((a) => a.path)) : new Set())} />
-            <span>{picked.size ? tr("{{0}} sélectionnées", picked.size) : tr("Tout sélectionner")}</span>
-          </label>
-          <span className="grow" />
-          {picked.size > 0 && <button className="button primary" disabled={running} onClick={() => handle([...picked])}>{tr("Traiter la sélection ({{0}})", picked.size)}</button>}
-          <button className="button" disabled={running || matching.length === 0} onClick={() => handle(matching.map((a) => a.path))}>{tr("Tout confier à Homebrew")}{matching.length > 0 && <span className="tab-count">{matching.length}</span>}</button>
-          <button className="button" disabled={running || differing.length === 0} onClick={() => handle(differing.map((a) => a.path))}>{tr("Tout remplacer par la version Homebrew")}{differing.length > 0 && <span className="tab-count">{differing.length}</span>}</button>
-        </div>
-      )}
-      {coherence && coherence.adoptable.length > 0 && (
-        <div className="coherence-list">{coherence.adoptable.map((a) => (
-          <div key={a.path} className={`coherence-row ${picked.has(a.path) ? "selected" : ""}`} onClick={() => togglePick(a.path)}>
-            <input type="checkbox" checked={picked.has(a.path)} onChange={() => togglePick(a.path)} onClick={(e) => e.stopPropagation()} aria-label={a.name} />
-            {icon(a.path)}
-            <div className="item-cell-text"><span className="name">{a.name.replace(/\.app$/, "")}</span>
-              <span className="muted small">{a.versionMatches ? tr("Cask « {{0}} » · version {{1}}", a.cask, a.version) : tr("Cask « {{0}} » · sur le Mac : {{1}} · cask : {{2}}", a.cask, a.version, a.caskVersion)}</span></div>
-            <button className="button small" disabled={running} title={a.versionMatches ? tr("Homebrew reprend l'app telle quelle, sans rien retélécharger") : tr("Les versions diffèrent : Homebrew installe la sienne à la place de l'app actuelle")}
-                    onClick={(e) => { e.stopPropagation(); handle([a.path]); }}>{a.versionMatches ? tr("Confier à Homebrew") : tr("Remplacer par la version Homebrew")}</button>
-          </div>
-        ))}</div>
-      )}
-
-      <h2 className="settings-title">{tr("Apps en double")}</h2>
-      <p className="muted small">{tr("La même app présente à plusieurs endroits (même identifiant).")}</p>
-      {coherence && coherence.duplicates.length === 0 && <p className="ok-line"><CircleCheck size={15} />{tr("Aucune app en double.")}</p>}
-      {coherence?.duplicates.map((d) => (
-        <div key={d.bundleId} className="coherence-list">
-          {d.copies.map((c) => (
-            <div key={c.path} className="coherence-row">
-              {icon(c.path)}
-              <div className="item-cell-text"><span className="name">{d.name.replace(/\.app$/, "")} <span className="mono small muted">{c.version}</span>{c.cask && <span className="pill">cask {c.cask}</span>}</span><span className="muted small mono">{c.path.replace(/^\/Users\/[^/]+/, "~")}</span></div>
-              <button className="button small" onClick={() => revealItemInDir(c.path)}>{tr("Afficher")}</button>
-              <button className="button small danger-outline" onClick={() => setTrashing({ path: c.path, managed: !!c.cask })}>{tr("Corbeille…")}</button>
+        <h2 className="settings-title">{tr("Homebrew pas à jour")}</h2>
+        <p className="muted small">{tr("Apps mises à jour sans Homebrew (DMG installé à la main…) : Homebrew croit qu'elles ont encore l'ancienne version.")}</p>
+        {drifts.length === 0 ? <p className="ok-line"><CircleCheck size={15} />{tr("Homebrew connaît la bonne version de chaque app.")}</p> : (
+          <div className="coherence-list">{drifts.map((d) => (
+            <div key={d.id} className="coherence-row">
+              {icon(d.appPath)}
+              <div className="item-cell-text"><span className="name">{d.cask}</span><span className="muted small">{tr("Homebrew : {{0}} · sur le Mac : {{1}}", d.recorded, d.actual)}</span></div>
+              <button className="button small" disabled={running} title={tr("Retélécharge la dernière version avec Homebrew pour qu'il note la bonne version")} onClick={() => terminal(`brew upgrade --cask ${d.cask}`, { action: "upgradeCask", id: d.id })}>{tr("Resynchroniser")}</button>
+              <button className="button small" title={tr("Homebrew ne gère plus cette app. L'app elle-même n'est pas touchée.")} onClick={() => setForgetting(d)}>{tr("Oublier dans Homebrew…")}</button>
             </div>
-          ))}
-        </div>
-      ))}
+          ))}</div>
+        )}
+        {selfDrifts > 0 && <p className="muted small">{tr("{{0}} app(s) qui se mettent à jour seules ont aussi une autre version que celle notée par Homebrew : c'est normal, rien à faire.", selfDrifts)}</p>}
+
+        <h2 className="settings-title">{tr("Installées hors Homebrew")}</h2>
+        <p className="muted small">{tr("Apps installées à la main alors qu'un cask existe. Confiées à Homebrew, elles apparaîtront dans les mises à jour. Les apps du Mac App Store et d'Apple sont ignorées.")}</p>
+        {!coherence && scanning && <p className="loading">{tr("Chargement")}</p>}
+        {coherence?.catalogMissing && <div className="notice">{tr("Catalogue des casks introuvable : « Rechercher les mises à jour » dans l'onglet Mises à jour le télécharge.")}</div>}
+        {coherence && !coherence.catalogMissing && coherence.adoptable.length === 0 && <p className="ok-line"><CircleCheck size={15} />{tr("Aucune app installée à la main n'a de cask.")}</p>}
+        {adoptable.length > 0 && (
+          <div className="toolbar wrap">
+            <label className="toggle">
+              <input type="checkbox" checked={picked.size === adoptable.length} onChange={(e) => setPicked(e.target.checked ? new Set(adoptable.map((a) => a.path)) : new Set())} />
+              <span>{picked.size ? tr("{{0}} sélectionnées", picked.size) : tr("Tout sélectionner")}</span>
+            </label>
+            <span className="grow" />
+            {picked.size > 0 && <button className="button primary" disabled={running} onClick={() => handle([...picked])}>{tr("Traiter la sélection ({{0}})", picked.size)}</button>}
+            <button className="button" disabled={running || matching.length === 0} onClick={() => handle(matching.map((a) => a.path))}>{tr("Tout confier à Homebrew")}{matching.length > 0 && <span className="tab-count">{matching.length}</span>}</button>
+            <button className="button" disabled={running || differing.length === 0} onClick={() => handle(differing.map((a) => a.path))}>{tr("Tout remplacer par la version Homebrew")}{differing.length > 0 && <span className="tab-count">{differing.length}</span>}</button>
+          </div>
+        )}
+        {coherence && coherence.adoptable.length > 0 && (
+          <div className="coherence-list">{coherence.adoptable.map((a) => (
+            <div key={a.path} className={`coherence-row ${picked.has(a.path) ? "selected" : ""}`} onClick={() => togglePick(a.path)}>
+              <input type="checkbox" checked={picked.has(a.path)} onChange={() => togglePick(a.path)} onClick={(e) => e.stopPropagation()} aria-label={a.name} />
+              {icon(a.path)}
+              <div className="item-cell-text"><span className="name">{a.name.replace(/\.app$/, "")}</span>
+                <span className="muted small">{a.versionMatches ? tr("Cask « {{0}} » · version {{1}}", a.cask, a.version) : tr("Cask « {{0}} » · sur le Mac : {{1}} · cask : {{2}}", a.cask, a.version, a.caskVersion)}</span></div>
+              <button className="button small" disabled={running} title={a.versionMatches ? tr("Homebrew reprend l'app telle quelle, sans rien retélécharger") : tr("Les versions diffèrent : Homebrew installe la sienne à la place de l'app actuelle")}
+                      onClick={(e) => { e.stopPropagation(); handle([a.path]); }}>{a.versionMatches ? tr("Confier à Homebrew") : tr("Remplacer par la version Homebrew")}</button>
+            </div>
+          ))}</div>
+        )}
+
+        <h2 className="settings-title">{tr("Apps en double")}</h2>
+        <p className="muted small">{tr("La même app présente à plusieurs endroits (même identifiant).")}</p>
+        {coherence && coherence.duplicates.length === 0 && <p className="ok-line"><CircleCheck size={15} />{tr("Aucune app en double.")}</p>}
+        {coherence?.duplicates.map((d) => (
+          <div key={d.bundleId} className="coherence-list">
+            {d.copies.map((c) => (
+              <div key={c.path} className="coherence-row">
+                {icon(c.path)}
+                <div className="item-cell-text"><span className="name">{d.name.replace(/\.app$/, "")} <span className="mono small muted">{c.version}</span>{c.cask && <span className="pill">cask {c.cask}</span>}</span><span className="muted small mono">{c.path.replace(/^\/Users\/[^/]+/, "~")}</span></div>
+                <button className="button small" onClick={() => revealItemInDir(c.path)}>{tr("Afficher")}</button>
+                <button className="button small danger-outline" onClick={() => setTrashing({ path: c.path, managed: !!c.cask })}>{tr("Corbeille…")}</button>
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
 
       <ConfirmDialog open={trashing !== null} title={tr("Mettre cette copie à la Corbeille ?")}
         message={trashing ? (trashing.managed ? tr("{{0}}\n\nC'est la copie gérée par Homebrew : il ne pourra plus la mettre à jour. Garde plutôt celle-ci et supprime l'autre.", trashing.path) : tr("{{0}}\n\nTu pourras la récupérer dans la Corbeille.", trashing.path)) : ""}
@@ -521,7 +523,7 @@ function ServicesTab({ status, reload, setError }: { status: Status; reload: () 
     return <div className="empty-state"><strong>{tr("Aucun service")}</strong><p>{tr("Aucun paquet installé ne propose de service (PostgreSQL, Redis, nginx…).")}</p></div>;
   }
   return (
-    <div className="table-wrap">
+    <div className="table-wrap scroll">
       <table className="table">
         <thead><tr><th>Service</th><th>{tr("État")}</th><th>{tr("Utilisateur")}</th><th /></tr></thead>
         <tbody>

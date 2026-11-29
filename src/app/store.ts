@@ -22,7 +22,11 @@ type AppState = {
   select: (id: string) => void;
   load: () => Promise<void>;
   refreshMole: () => Promise<void>;
+  /** Redemande la dernière version de Mole à GitHub (60 requêtes par heure sans compte). */
+  refreshLatestMole: () => Promise<void>;
 };
+
+let latestInFlight = false;
 
 export const useApp = create<AppState>((set, get) => ({
   selection: HOME,
@@ -67,21 +71,35 @@ export const useApp = create<AppState>((set, get) => ({
     await get().refreshMole();
     // Vérifications de sécurité : quelques secondes, sans droits administrateur
     get().refreshSecurity();
-    // Une seule requête à GitHub par lancement (60 par heure sans compte)
-    ipc.moleLatest().then((latestMole) => set({ latestMole })).catch(() => {});
+    // Une requête à GitHub par lancement (60 par heure sans compte), refaite si elle échoue
+    get().refreshLatestMole();
   },
   refreshMole: async () => {
     try {
-      set({ mole: await ipc.moleDetect() });
+      const mole = await ipc.moleDetect();
+      set({ mole });
+      // Mole vient d'être installé, ou GitHub n'avait pas répondu au lancement
+      if (mole.state === "installed" && get().latestMole === null) get().refreshLatestMole();
     } catch (e) {
       set({ error: String(e) });
     }
   },
+  refreshLatestMole: async () => {
+    if (latestInFlight) return;
+    latestInFlight = true;
+    try {
+      const latestMole = await ipc.moleLatest();
+      if (latestMole) set({ latestMole });
+    } catch {
+      // Réessayé à la prochaine détection, ou par le lien des Réglages
+    }
+    latestInFlight = false;
+  },
 }));
 
-/** Commandes visibles sur ce Mac (slim est réservé à Apple Silicon). */
+/** Commandes visibles sur ce Mac (slim est réservé à Apple Silicon, « Désinstaller Mole » est dans les Réglages). */
 export function visibleCommands(manifest: CommandManifest, info: AppInfo | null) {
-  return manifest.commands.filter((c) => !c.requiresAppleSilicon || info?.arch !== "x86_64");
+  return manifest.commands.filter((c) => !c.hidden && (!c.requiresAppleSilicon || info?.arch !== "x86_64"));
 }
 
 /** Version plus récente de Mole disponible, ou null. */

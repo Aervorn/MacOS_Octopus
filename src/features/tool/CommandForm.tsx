@@ -7,12 +7,20 @@ import { ipc, type Command, type CommandInput, type CommandOption, type Preview 
 import { shellJoin, shellQuote } from "../../lib/shell";
 import { useSession } from "../../terminal/session";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
+import { useSettings } from "../../lib/settings";
 
-/** Valeurs par défaut déclarées dans le manifeste. */
-function defaults(command: Command): CommandInput {
+export const DRY_RUN = "--dry-run";
+
+/** Commandes dont l'aperçu est coché par défaut : celles qu'on peut régler dans les Réglages. */
+export function hasDryRunDefault(command: Command) {
+  return (command.options ?? []).some((o) => o.flag === DRY_RUN && o.type === "toggle" && o.default === true);
+}
+
+/** Valeurs par défaut déclarées dans le manifeste (l'aperçu peut être décoché dans les Réglages). */
+function defaults(command: Command, dryRunOff: boolean): CommandInput {
   const input: CommandInput = { toggles: {}, values: {}, positional: "" };
   for (const option of command.options ?? []) {
-    if (option.type === "toggle") input.toggles[option.flag] = option.default === true;
+    if (option.type === "toggle") input.toggles[option.flag] = option.flag === DRY_RUN && dryRunOff ? false : option.default === true;
     else input.values[option.flag] = option.default == null ? "" : String(option.default);
   }
   return input;
@@ -43,7 +51,8 @@ export function CommandForm({ command }: { command: Command }) {
   const { tr } = useTr();
   const { mole, selection, refreshMole } = useApp();
   const { running, start } = useSession();
-  const [input, setInput] = useState<CommandInput>(() => defaults(command));
+  const dryRunOff = useSettings((s) => s.dryRunOff.includes(command.id));
+  const [input, setInput] = useState<CommandInput>(() => defaults(command, dryRunOff && hasDryRunDefault(command)));
   const [preview, setPreview] = useState<Preview | null>(null);
   const [invalid, setInvalid] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
@@ -111,8 +120,16 @@ export function CommandForm({ command }: { command: Command }) {
     </label>
   );
 
+  const missing = mole?.state === "missing";
+
   return (
     <div className="command-form">
+      {missing && (
+        <div className="notice notice-row mole-missing" role="alert">
+          <span>{tr("Mole n'est pas installé : cet outil a besoin de lui.")}</span>
+          <button className="button small primary" disabled={running} onClick={() => start(tr("Installation de Mole"), selection, ipc.moleInstall(), refreshMole)}>{tr("Installer Mole")}</button>
+        </div>
+      )}
       {command.positional && (
         <label className="field">
           <span className="sr-only">{tr(command.positional.label)}</span>

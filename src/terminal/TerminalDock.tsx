@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { CircleCheck, CircleX, Square, Terminal as TerminalIcon, X } from "lucide-react";
 import { useTr } from "../i18n";
 import { useSession } from "./session";
+import { useApp } from "../app/store";
 import { fitTerminal, getTerminal, parkTerminal } from "./xterm";
 
 /**
@@ -65,6 +66,10 @@ export function TerminalDock({ context }: { context: string }) {
           <span>{running
             ? tr("Elle se termine en arrière-plan ; reviens dans son outil pour la suivre.")
             : tr("Choisis une commande à gauche, règle ses options, puis lance-la.")}</span>
+          {/* Une commande peut attendre une réponse (Entrée, mot de passe) : on mène à elle */}
+          {running && run && (
+            <button className="button small" onClick={() => useApp.getState().select(run.context)}>{tr("Afficher « {{0}} »", run.title)}</button>
+          )}
         </div>
       )}
     </section>

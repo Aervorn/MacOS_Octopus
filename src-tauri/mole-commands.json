@@ -42,9 +42,6 @@
         { "flag": "--include-empty", "type": "toggle", "label": "Afficher les dossiers vides" },
         { "flag": "--yes", "type": "toggle", "label": "Confirmer sans interaction", "danger": true, "excludes": ["--dry-run"] },
         { "flag": "--debug", "type": "toggle", "label": "Logs détaillés" }
-      ],
-      "actions": [
-        { "id": "paths", "title": "Dossiers à scanner…", "argv": ["purge", "--paths"] }
       ]
     },
     {
@@ -211,6 +208,16 @@
       "nativeView": "inspector"
     },
     {
+      "id": "virustotal",
+      "category": "security",
+      "title": "VirusTotal",
+      "subtitle": "Fait vérifier un fichier par plus de 70 antivirus",
+      "symbol": "ladybug",
+      "argv": [],
+      "mode": "terminal",
+      "nativeView": "virustotal"
+    },
+    {
       "id": "ssh",
       "category": "tools",
       "title": "Clés SSH",
@@ -262,7 +269,6 @@
         { "flag": "--dry-run", "type": "toggle", "label": "Aperçu sans modification" }
       ],
       "actions": [
-        { "id": "status",  "title": "État",       "argv": ["touchid", "status"] },
         { "id": "enable",  "title": "Activer",    "argv": ["touchid", "enable"] },
         { "id": "disable", "title": "Désactiver", "argv": ["touchid", "disable"] }
       ]
@@ -295,6 +301,7 @@
     {
       "id": "remove",
       "category": "settings",
+      "hidden": true,
       "title": "Désinstaller Mole",
       "subtitle": "Les logs dans ~/Library/Logs/mole sont conservés",
       "symbol": "minus.circle",

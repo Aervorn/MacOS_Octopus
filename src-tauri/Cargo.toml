@@ -1,6 +1,6 @@
 [package]
 name = "octopus"
-version = "1.1.2"
+version = "1.2.0"
 description = "Octopus : interface graphique pour Mole et outils d'entretien du Mac"
 license = "MIT"
 edition = "2021"
@@ -46,3 +46,5 @@ objc2-core-wlan = "0.3"
 objc2-core-location = "0.3"
 # Autorisation des notifications (le module de Tauri ne sait pas la lire)
 objc2-user-notifications = "0.3"
+# Clé API VirusTotal dans le Trousseau (déjà dans Cargo.lock, par une dépendance indirecte)
+security-framework = "3"

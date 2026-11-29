@@ -26,6 +26,12 @@ type Settings = {
   /** La liste des appareils ne se lit qu'avec les droits administrateur sur ce Mac */
   lanNeedsAdmin: boolean;
   setLanNeedsAdmin: (value: boolean) => void;
+  /** Largeur de la barre latérale choisie à la souris ; null : celle du plus long libellé */
+  sidebarWidth: number | null;
+  setSidebarWidth: (width: number | null) => void;
+  /** Commandes Mole dont l'aperçu (--dry-run) est décoché par défaut */
+  dryRunOff: string[];
+  setDryRunOff: (id: string, off: boolean) => void;
   /** Préférences de la version Swift déjà reprises (une seule fois) */
   swiftMigrated: boolean;
 };
@@ -47,9 +53,13 @@ export const useSettings = create<Settings>()(
       addSpeedTest: (result) => set((s) => ({ speedTests: [result, ...s.speedTests].slice(0, 12) })),
       lanNeedsAdmin: false,
       setLanNeedsAdmin: (lanNeedsAdmin) => set({ lanNeedsAdmin }),
+      sidebarWidth: null,
+      setSidebarWidth: (sidebarWidth) => set({ sidebarWidth }),
+      dryRunOff: [],
+      setDryRunOff: (id, off) => set((s) => ({ dryRunOff: off ? [...new Set([...s.dryRunOff, id])] : s.dryRunOff.filter((x) => x !== id) })),
       swiftMigrated: false,
     }),
-    { name: "octopus-settings", partialize: ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, swiftMigrated }) => ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, swiftMigrated }) },
+    { name: "octopus-settings", partialize: ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, sidebarWidth, dryRunOff, swiftMigrated }) => ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, sidebarWidth, dryRunOff, swiftMigrated }) },
   ),
 );
 

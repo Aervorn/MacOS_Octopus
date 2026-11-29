@@ -6,6 +6,8 @@ import { TerminalDock } from "../../terminal/TerminalDock";
 import { ToolHeader } from "../../ui/ToolHeader";
 import { useSession } from "../../terminal/session";
 import { CommandForm } from "./CommandForm";
+import { PurgePaths } from "./PurgePaths";
+import { IntegrationStatus } from "./IntegrationStatus";
 import { StatusView } from "../status/StatusView";
 import { HistoryView } from "../history/HistoryView";
 import { DiskView } from "../disk/DiskView";
@@ -19,12 +21,14 @@ import { DefaultAppsView } from "../defaultapps/DefaultAppsView";
 import { TweaksView } from "../tweaks/TweaksView";
 import { SSHView } from "../ssh/SSHView";
 import { HomebrewView } from "../homebrew/HomebrewView";
+import { VirusTotalView } from "../virustotal/VirusTotalView";
 
 /** Vues natives déjà portées. */
 const NATIVE_VIEWS: Record<string, ComponentType> = {
   status: StatusView, history: HistoryView, analyze: DiskView,
   security: SecurityView, inspector: InspectorView, network: NetworkView, ports: PortsView, snapshots: SnapshotsView,
   startup: LaunchItemsView, defaultApps: DefaultAppsView, tweaks: TweaksView, ssh: SSHView, homebrew: HomebrewView,
+  virustotal: VirusTotalView,
 };
 
 /** Étape du plan de migration où arrive chaque vue native. */
@@ -81,6 +85,8 @@ export function ToolView({ command }: { command: Command }) {
           {command.nativeView && !Native && (
             <div className="notice">{tr("La vue graphique arrive à l'étape {{0}} ; en attendant, la commande s'ouvre dans le terminal.", NATIVE_STEP[command.nativeView] ?? 3)}</div>
           )}
+          {command.id === "purge" && <PurgePaths />}
+          {(command.id === "touchid" || command.id === "completion") && <IntegrationStatus commandId={command.id} />}
           <CommandForm command={command} />
         </div>
         <TerminalDock context={command.id} />

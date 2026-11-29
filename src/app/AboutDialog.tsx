@@ -61,7 +61,7 @@ export function AboutDialog() {
           <p className="about-small">{tr("Créé par Aervorn, avec l'aide de Claude.")}</p>
           <p className="about-small">{tr("Construit avec Tauri (MIT / Apache-2.0) · Terminal : xterm.js (MIT)")}</p>
           <p className="about-small">{tr("Vérifications de sécurité inspirées de SilentKnight (Howard Oakley).")}</p>
-          <p className="about-small">{tr("Octopus n'est affilié ni à Mole ni à ses auteurs : il utilise le Mole installé sur ton Mac.")}</p>
+          <p className="about-small">{tr("Octopus n'est affilié ni à Mole ni à ses auteurs : il pilote l'outil en ligne de commande Mole installé sur ton Mac.")}</p>
           <p className="about-source"><CodeXml size={14} />{link(OCTOPUS_REPOSITORY, tr("Code source d'Octopus sur GitHub"))}</p>
 
           <div className="dialog-buttons about-buttons">

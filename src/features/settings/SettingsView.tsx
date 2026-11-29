@@ -1,5 +1,8 @@
+import { useState } from "react";
 import { useTr } from "../../i18n";
-import { useApp } from "../../app/store";
+import { SETTINGS, moleUpdate, useApp } from "../../app/store";
+import { ipc } from "../../lib/ipc";
+import { useSession } from "../../terminal/session";
 import { useSettings, type LanguageChoice, type ThemeChoice } from "../../lib/settings";
 import { ToolHeader } from "../../ui/ToolHeader";
 import { useUpdater } from "../../lib/updater";
@@ -9,6 +12,7 @@ import { useAbout } from "../../app/AboutDialog";
 import { CircleCheck, CircleHelp, CircleAlert } from "lucide-react";
 import { FULL_DISK_ACCESS_URL, usePermissions } from "../../lib/permissions";
 import { MonitorSettings } from "./MonitorSettings";
+import { DryRunSettings } from "./DryRunSettings";
 
 const THEMES: { id: ThemeChoice; label: string; swatch: [string, string] }[] = [
   { id: "systeme", label: "Système", swatch: ["#eef0f4", "#000000"] },
@@ -22,6 +26,57 @@ const LANGUAGES: { id: LanguageChoice; label: string }[] = [
   { id: "fr", label: "Français" },
   { id: "en", label: "Anglais" },
 ];
+
+/** Version de Mole : verte si à jour, orange si une version plus récente est publiée. */
+function MoleUpdateRow() {
+  const { tr } = useTr();
+  const mole = useApp((s) => s.mole);
+  const latest = useApp((s) => s.latestMole);
+  const refreshMole = useApp((s) => s.refreshMole);
+  const refreshLatestMole = useApp((s) => s.refreshLatestMole);
+  const [checking, setChecking] = useState(false);
+  const { running, start } = useSession();
+  const newer = moleUpdate(mole, latest);
+
+  if (mole === null) return null;
+  if (mole.state === "missing") {
+    return (
+      <div className="update-settings">
+        <span className="update-app">Mole</span>
+        <div className="item-cell-text">
+          <strong className="warn">{tr("Mole n'est pas installé")}</strong>
+          <span className="muted small">{tr("Le nettoyage, l'état du Mac et les commandes de Mole en ont besoin. L'installation officielle se fait dans le terminal.")}</span>
+        </div>
+        <button className="button primary" disabled={running} onClick={() => start(tr("Installation de Mole"), SETTINGS, ipc.moleInstall(), refreshMole)}>{tr("Installer Mole")}</button>
+      </div>
+    );
+  }
+  const how = tr(mole.method === "homebrew" ? "Installé avec Homebrew" : "Installé avec le script officiel");
+  return (
+    <div className="update-settings">
+      <span className="update-app">Mole</span>
+      <div className="item-cell-text">
+        <strong className={newer ? "warn" : latest ? "ok-text" : ""}>{tr("Version {{0}}", mole.version ?? "?")}</strong>
+        <span className="muted small">
+          {newer ? tr("Mole {{0}} est disponible", newer) : latest ? tr("À jour") : tr("Dernière version inconnue (GitHub injoignable)")}
+          {" · "}{how}
+          {!latest && (
+            <>{" · "}<button className="link-button small" disabled={checking}
+              onClick={async () => { setChecking(true); await refreshLatestMole(); setChecking(false); }}>{checking ? tr("Vérification…") : tr("Réessayer")}</button></>
+          )}
+        </span>
+      </div>
+      {newer && (
+        <button className="button primary" disabled={running} onClick={() => start(tr("Mise à jour de Mole"), SETTINGS, ipc.moleUpdate(), refreshMole)}>{tr("Mettre à jour")}</button>
+      )}
+      {/* Mole liste ce qu'il retire et demande confirmation dans le terminal (Entrée / Échap) */}
+      <button className="link-button small subtle" disabled={running} title={tr("Mole liste ce qu'il va retirer et te demande de confirmer dans le terminal. Ses journaux (~/Library/Logs/mole) sont conservés.")}
+        onClick={() => start(tr("Désinstallation de Mole"), SETTINGS, ipc.moleRun("remove", { toggles: { "--dry-run": false }, values: {}, positional: "" }, null), refreshMole)}>
+        {tr("Désinstaller Mole…")}
+      </button>
+    </div>
+  );
+}
 
 export function SettingsView() {
   const { tr } = useTr();
@@ -55,6 +110,7 @@ export function SettingsView() {
         </div>
       </section>
       <MonitorSettings />
+      <DryRunSettings />
       <section className="settings-group">
         <h2 className="settings-title">{tr("Autorisations")}</h2>
         <div className="update-settings">
@@ -73,8 +129,9 @@ export function SettingsView() {
       <section className="settings-group">
         <h2 className="settings-title">{tr("Mises à jour")}</h2>
         <div className="update-settings">
+          <span className="update-app">Octopus</span>
           <div className="item-cell-text">
-            <strong>{info ? tr("Version {{0}}", info.version) : "—"}</strong>
+            <strong className={updater.update ? "warn" : updater.lastCheck ? "ok-text" : ""}>{info ? tr("Version {{0}}", info.version) : "—"}</strong>
             <span className="muted small">
               {updater.checking ? tr("Recherche en cours…")
                 : updater.update ? tr("Octopus {{0}} est disponible", updater.update.version)
@@ -90,6 +147,7 @@ export function SettingsView() {
         {updater.update && releaseNotes(updater.update.body).length > 0 && (
           <ul className="update-notes">{releaseNotes(updater.update.body).map((n, i) => <li key={i}>{n}</li>)}</ul>
         )}
+        <MoleUpdateRow />
       </section>
       <section className="settings-group">
         <h2 className="settings-title">{tr("À propos")}</h2>
