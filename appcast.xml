@@ -4,14 +4,34 @@
     <title>Octopus</title>
     <link>https://github.com/Aervorn/MacOS_Octopus</link>
     <item>
-      <title>Octopus 1.1.2</title>
-      <pubDate>Sat, 28 Nov 2026 20:07:02 +0000</pubDate>
-      <sparkle:version>8</sparkle:version>
-      <sparkle:shortVersionString>1.1.2</sparkle:shortVersionString>
+      <title>Octopus 1.2.0</title>
+      <pubDate>Sun, 29 Nov 2026 15:14:40 +0000</pubDate>
+      <sparkle:version>9</sparkle:version>
+      <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li>Menu bar: the number of Homebrew updates follows what the Homebrew tool shows. Updates made between two checks and packages excluded in the meantime no longer linger there.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li>Barre des menus : le nombre de mises à jour Homebrew suit ce qu'affiche l'outil Homebrew. Les mises à jour faites entre deux vérifications et les paquets exclus entre-temps n'y restent plus.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.1.2/Octopus-1.1.2.dmg" type="application/octet-stream" sparkle:edSignature="E1JsXNifGXgQhlwUlc3bJwxDgGafYVHMH9Ospq2Q5yB4om0OLAUWpEz4yDYO6183bWwgCkT0hqkp7KmfeT/IBg==" length="14802608" />
+      <description><![CDATA[<ul><li><b>VirusTotal</b>: new Security tool. Drop files or apps to have them checked by over 70 antivirus engines: only the file's hash is sent. An unknown file can be uploaded on request, with live upload progress (percentage, speed, time left) and analysis progress. Detailed report per engine, account quotas, and the API key kept in the Keychain.</li>
+<li><b>Project artifacts</b>: choose the root folders of your projects with the macOS file picker, see the folders Mole scans and remove any of them.</li>
+<li><b>Settings</b>: the <code>--dry-run</code> preview can be turned off by default, tool by tool. A real run still asks for confirmation.</li>
+<li><b>Settings › Updates</b>: Mole's version next to Octopus's, in green when up to date and orange when an update is available, with install and update buttons. "Uninstall Mole" moves here, as a discreet link, and leaves the sidebar.</li>
+<li><b>Touch ID for sudo</b> and <b>Shell completion</b>: the current state shows up as soon as the tool opens. The "Status" button is gone.</li>
+<li>Sidebar: its width fits the longest label ("Slim universal apps" is no longer cut off), and it can be resized by dragging its edge (double-click to go back to automatic).</li>
+<li>Homebrew: lists scroll on their own, tabs, buttons and column headers stay in view.</li>
+<li>Mole missing: every Mole tool shows an orange banner with an "Install Mole" button.</li>
+<li>Terminal: when a command waits in another tool (a confirmation, a password), a button takes you to it.</li>
+<li>The latest Mole version is checked again after installing Mole, or if GitHub didn't answer at launch.</li>
+<li>"About" window: clearer wording ("it drives the Mole command-line tool installed on your Mac").</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li><b>VirusTotal</b> : nouvel outil de la section Sécurité. Dépose des fichiers ou des apps pour les faire vérifier par plus de 70 antivirus : seule l'empreinte du fichier est envoyée. Un fichier inconnu peut être envoyé sur demande, avec la progression de l'envoi en direct (pourcentage, vitesse, temps restant) et l'avancement de l'analyse. Rapport détaillé par antivirus, quotas du compte, clé API gardée dans le Trousseau.</li>
+<li><b>Artefacts de projets</b> : choisis les dossiers racines de tes projets avec le sélecteur de macOS, vois les dossiers que Mole scanne et retires-en si besoin.</li>
+<li><b>Réglages</b> : l'aperçu <code>--dry-run</code> peut être décoché par défaut, outil par outil. Une vraie exécution demande toujours confirmation.</li>
+<li><b>Réglages › Mises à jour</b> : la version de Mole à côté de celle d'Octopus, en vert si elle est à jour et en orange si une mise à jour existe, avec les boutons d'installation et de mise à jour. « Désinstaller Mole » arrive ici, en lien discret, et quitte la barre latérale.</li>
+<li><b>Touch ID pour sudo</b> et <b>Complétion du shell</b> : l'état s'affiche dès l'ouverture de l'outil. Le bouton « État » disparaît.</li>
+<li>Barre latérale : sa largeur s'adapte au plus long libellé (« Alléger les apps universelles » n'est plus coupé), et elle se redimensionne en tirant sur son bord (double-clic pour revenir à la largeur automatique).</li>
+<li>Homebrew : les listes défilent seules, les onglets, les boutons et les en-têtes de colonnes restent visibles.</li>
+<li>Mole absent : chaque outil de Mole affiche un bandeau orange avec un bouton « Installer Mole ».</li>
+<li>Terminal : quand une commande attend dans un autre outil (une confirmation, un mot de passe), un bouton mène à elle.</li>
+<li>La dernière version de Mole est revérifiée après l'installation de Mole, ou si GitHub n'avait pas répondu au lancement.</li>
+<li>Fenêtre « À propos » : formulation corrigée (« il pilote l'outil en ligne de commande Mole installé sur ton Mac »).</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.2.0/Octopus-1.2.0.dmg" type="application/octet-stream" sparkle:edSignature="O4lYorQSf5FG105yZJwif1edXhI+klSYlt2OsqBK5U/PTCHYyN2Rg9SHaKeCbJEzRL4QLW7zBEVZB0Yons+jAQ==" length="15069795" />
     </item>
   </channel>
 </rss>
