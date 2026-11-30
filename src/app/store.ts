@@ -3,9 +3,14 @@ import { create } from "zustand";
 import { ipc, isNewer, type AppInfo, type CommandManifest, type MoleState } from "../lib/ipc";
 import { useSession } from "../terminal/session";
 import { securityApi, worst, type Check } from "../features/security/api";
+import { useSettings } from "../lib/settings";
 
 export const HOME = "home";
 export const SETTINGS = "settings";
+/** Page d'une section de la barre latérale : « section:<identifiant de catégorie> ». */
+export const SECTION_PREFIX = "section:";
+export const sectionSelection = (categoryId: string) => SECTION_PREFIX + categoryId;
+export const sectionOf = (selection: string) => (selection.startsWith(SECTION_PREFIX) ? selection.slice(SECTION_PREFIX.length) : null);
 
 type AppState = {
   selection: string;
@@ -19,6 +24,11 @@ type AppState = {
   security: { checks: Check[]; at: number } | null;
   securityLoading: boolean;
   refreshSecurity: () => Promise<void>;
+  /** Éléments de démarrage à vérifier (dernière lecture), null tant qu'ils n'ont pas été lus */
+  startupProblems: number | null;
+  /** App à ouvrir dans l'Inspecteur (choisie ou déposée depuis la page Sécurité) */
+  pendingInspect: string | null;
+  inspectApp: (path: string) => void;
   select: (id: string) => void;
   load: () => Promise<void>;
   refreshMole: () => Promise<void>;
@@ -37,6 +47,12 @@ export const useApp = create<AppState>((set, get) => ({
   error: null,
   security: null,
   securityLoading: false,
+  pendingInspect: null,
+  startupProblems: null,
+  inspectApp: (path) => {
+    set({ pendingInspect: path });
+    get().select("inspector");
+  },
   refreshSecurity: async () => {
     if (get().securityLoading) return;
     set({ securityLoading: true });
@@ -59,6 +75,8 @@ export const useApp = create<AppState>((set, get) => ({
   select: (selection) => {
     // Chaque outil a son terminal : on n'hérite pas de la commande terminée du précédent
     useSession.getState().switchContext(selection);
+    // Dernière utilisation de chaque outil, affichée sur les pages de section
+    if (get().manifest?.commands.some((c) => c.id === selection)) useSettings.getState().markUsed(selection);
     set({ selection });
   },
   load: async () => {

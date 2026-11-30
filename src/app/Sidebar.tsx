@@ -3,7 +3,8 @@ import { useTr } from "../i18n";
 import { ipc } from "../lib/ipc";
 import { useSession } from "../terminal/session";
 import { useSettings } from "../lib/settings";
-import { HOME, SETTINGS, moleUpdate, useApp, visibleCommands } from "./store";
+import { HOME, SETTINGS, moleUpdate, sectionSelection, useApp, visibleCommands } from "./store";
+import { useSectionAlerts } from "../features/section/status";
 
 /** Bornes de la largeur choisie à la souris (px). */
 const MIN_WIDTH = 200;
@@ -50,6 +51,8 @@ export function Sidebar() {
   const { tr } = useTr();
   const { manifest, info, mole, selection, select } = useApp();
   const width = useSettings((s) => s.sidebarWidth);
+  const alerts = useSectionAlerts();
+  let sectionIndex = 0;
 
   return (
     <nav className={`sidebar ${width === null ? "auto" : ""}`} style={width === null ? undefined : { width }} aria-label={tr("Outils")}>
@@ -64,10 +67,20 @@ export function Sidebar() {
           const commands = visibleCommands(manifest, info).filter((c) => c.category === category.id);
           if (commands.length === 0) return null;
           const color = category.color ?? "gray";
+          sectionIndex += 1;
+          const page = sectionSelection(category.id);
           return (
             <section key={category.id} className="nav-section" style={{ "--ink": `var(--cat-${color}-ink)`, "--soft": `var(--cat-${color}-soft)` } as React.CSSProperties}>
-              <h2 className="nav-section-title"><span>{tr(category.title)}</span><span className="nav-section-bar" /></h2>
-              {commands.map((command) => (
+              <h2 className="nav-section-title">
+                {/* Le titre ouvre la page de la section (⌘1, ⌘2…) */}
+                <button className={`nav-section-link ${selection === page ? "selected" : ""}`} onClick={() => select(page)}
+                  aria-current={selection === page ? "page" : undefined} title={sectionIndex < 10 ? `${tr(category.title)} · ⌘${sectionIndex}` : tr(category.title)}>
+                  <span>{tr(category.title)}</span>
+                  {alerts.has(category.id) && <span className="nav-section-dot" aria-label={tr("Un outil demande ton attention")} />}
+                  <span className="nav-section-bar" />
+                </button>
+              </h2>
+              {commands.filter((c) => !c.hidden).map((command) => (
                 <button
                   key={command.id}
                   className={`nav-item ${selection === command.id ? "selected" : ""}`}

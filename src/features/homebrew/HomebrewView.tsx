@@ -27,6 +27,8 @@ export function HomebrewView() {
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [info, setInfo] = useState<Package | null>(null);
+  /** Augmenté par « Actualiser » : l'onglet Cohérence relance aussi son analyse des apps */
+  const [refreshKey, setRefreshKey] = useState(0);
   const excluded = useSettings((s) => s.brewExcluded);
 
   const reload = useCallback(async () => {
@@ -77,14 +79,14 @@ export function HomebrewView() {
         </div>
         <span className="grow" />
         {loading && <span className="spinner dark" aria-label={tr("Chargement")} />}
-        <button className="button" onClick={reload} disabled={loading}><RefreshCw size={14} aria-hidden="true" />{tr("Actualiser")}</button>
+        <button className="button" onClick={() => { reload(); setRefreshKey((k) => k + 1); }} disabled={loading}><RefreshCw size={14} aria-hidden="true" />{tr("Actualiser")}</button>
       </div>
       {error && <ErrorBanner message={error} onRetry={() => setError(null)} retryLabel={tr("Fermer")} />}
       {message && <div className="notice">{message}</div>}
       {!status && !error && <p className="loading">{tr("Lecture de Homebrew…")}</p>}
       {status && tab === "updates" && <UpdatesTab status={status} terminal={terminal} reload={reload} setError={setError} running={running} showInfo={setInfo} />}
       {status && tab === "installed" && <InstalledTab status={status} terminal={terminal} running={running} showInfo={setInfo} />}
-      {status && tab === "coherence" && <CoherenceTab status={status} terminal={terminal} reload={reload} setError={setError} setMessage={setMessage} running={running} />}
+      {status && tab === "coherence" && <CoherenceTab status={status} terminal={terminal} reload={reload} setError={setError} setMessage={setMessage} running={running} refreshKey={refreshKey} />}
       {status && tab === "services" && <ServicesTab status={status} reload={reload} setError={setError} />}
       {status && tab === "maintenance" && <MaintenanceTab status={status} terminal={terminal} running={running} />}
       <PackageInfo pkg={info} onClose={() => setInfo(null)}
@@ -174,7 +176,7 @@ function UpdatesTab({ status, terminal, reload, setError, running, showInfo }: {
       ))}
 
       {visible.length === 0 ? (
-        <div className="empty-state"><CircleCheck size={28} /><strong>{tr("Tout est à jour")}</strong><p>{tr("D'après la dernière liste téléchargée. « Rechercher les mises à jour » la rafraîchit (brew update).")}</p></div>
+        <div className="empty-state ok"><CircleCheck size={28} /><strong>{tr("Tout est à jour")}</strong><p>{tr("D'après la dernière liste téléchargée. « Rechercher les mises à jour » la rafraîchit (brew update).")}</p></div>
       ) : (
         <div className="table-wrap scroll">
           <table className="table">
@@ -361,8 +363,8 @@ function UninstallDialog({ targets, onCancel, onConfirm }: { targets: Package[];
 
 // ---- Cohérence ----
 
-function CoherenceTab({ status, terminal, reload, setError, setMessage, running }: {
-  status: Status; terminal: Terminal; reload: () => Promise<void>; setError: (e: string) => void; setMessage: (m: string) => void; running: boolean;
+function CoherenceTab({ status, terminal, reload, setError, setMessage, running, refreshKey }: {
+  status: Status; terminal: Terminal; reload: () => Promise<void>; setError: (e: string) => void; setMessage: (m: string) => void; running: boolean; refreshKey: number;
 }) {
   const { tr } = useTr();
   const [coherence, setCoherence] = useState<Coherence | null>(null);
@@ -377,7 +379,8 @@ function CoherenceTab({ status, terminal, reload, setError, setMessage, running 
     try { setCoherence(await invoke<Coherence>("brew_coherence")); setPicked(new Set()); } catch (e) { setError(String(e)); }
     setScanning(false);
   }, [setError]);
-  useEffect(() => { scan(); }, [scan]);
+  // À l'ouverture de l'onglet, puis à chaque « Actualiser » de la vue
+  useEffect(() => { scan(); }, [scan, refreshKey]);
 
   const drifts = status.drifts.filter((d) => !d.autoUpdates);
   const selfDrifts = status.drifts.length - drifts.length;
@@ -419,7 +422,7 @@ function CoherenceTab({ status, terminal, reload, setError, setMessage, running 
       <div className="toolbar">
         <span className="muted small">{tr("Compare ce que Homebrew a noté avec les apps vraiment présentes dans /Applications et ~/Applications.")}</span>
         <span className="grow" />
-        <button className="button" onClick={scan} disabled={scanning}>{scanning ? <span className="spinner dark" /> : <RefreshCw size={14} aria-hidden="true" />}{tr("Analyser à nouveau")}</button>
+        {scanning && <span className="muted small"><span className="spinner dark" /> {tr("Analyse des apps…")}</span>}
       </div>
       <div className="fill-scroll">
 
@@ -564,7 +567,9 @@ function MaintenanceTab({ status, terminal, running }: { status: Status; termina
       <section className="card">
         <h2 className="card-title">{tr("Nettoyer (brew cleanup)")}</h2>
         <p className="muted small">{tr("Supprime les anciennes versions et les téléchargements en cache.")}</p>
-        <div className="value-row"><span>{tr("Espace récupérable")}</span><span className="value">{info ? info.cleanup ?? "—" : <span className="spinner dark" />}</span></div>
+        <div className="value-row"><span>{tr("Espace récupérable")}</span><span className="value">{!info ? <span className="spinner dark" />
+          : info.cleanup ? info.cleanup
+          : <span className="ok-text">{fmt.bytes(0)}</span>}</span></div>
         <button className="button" disabled={running || !info?.cleanup} onClick={() => terminal("brew cleanup", { action: "cleanup" })}>{tr("Nettoyer (brew cleanup)")}</button>
       </section>
       <section className="card">

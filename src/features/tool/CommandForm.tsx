@@ -17,7 +17,7 @@ export function hasDryRunDefault(command: Command) {
 }
 
 /** Valeurs par défaut déclarées dans le manifeste (l'aperçu peut être décoché dans les Réglages). */
-function defaults(command: Command, dryRunOff: boolean): CommandInput {
+export function defaults(command: Command, dryRunOff: boolean): CommandInput {
   const input: CommandInput = { toggles: {}, values: {}, positional: "" };
   for (const option of command.options ?? []) {
     if (option.type === "toggle") input.toggles[option.flag] = option.flag === DRY_RUN && dryRunOff ? false : option.default === true;

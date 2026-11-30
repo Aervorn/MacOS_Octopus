@@ -29,6 +29,9 @@ type Settings = {
   /** Largeur de la barre latérale choisie à la souris ; null : celle du plus long libellé */
   sidebarWidth: number | null;
   setSidebarWidth: (width: number | null) => void;
+  /** Dernière ouverture de chaque outil (ms), pour les pages de section */
+  toolUsage: Record<string, number>;
+  markUsed: (id: string) => void;
   /** Commandes Mole dont l'aperçu (--dry-run) est décoché par défaut */
   dryRunOff: string[];
   setDryRunOff: (id: string, off: boolean) => void;
@@ -54,12 +57,14 @@ export const useSettings = create<Settings>()(
       lanNeedsAdmin: false,
       setLanNeedsAdmin: (lanNeedsAdmin) => set({ lanNeedsAdmin }),
       sidebarWidth: null,
+      toolUsage: {},
+      markUsed: (id) => set((s) => ({ toolUsage: { ...s.toolUsage, [id]: Date.now() } })),
       setSidebarWidth: (sidebarWidth) => set({ sidebarWidth }),
       dryRunOff: [],
       setDryRunOff: (id, off) => set((s) => ({ dryRunOff: off ? [...new Set([...s.dryRunOff, id])] : s.dryRunOff.filter((x) => x !== id) })),
       swiftMigrated: false,
     }),
-    { name: "octopus-settings", partialize: ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, sidebarWidth, dryRunOff, swiftMigrated }) => ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, sidebarWidth, dryRunOff, swiftMigrated }) },
+    { name: "octopus-settings", partialize: ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, sidebarWidth, toolUsage, dryRunOff, swiftMigrated }) => ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, sidebarWidth, toolUsage, dryRunOff, swiftMigrated }) },
   ),
 );
 

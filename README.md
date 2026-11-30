@@ -42,6 +42,8 @@ Octopus is available in English and French, following your Mac's language or the
 | <img src="docs/screenshots/disk-cleaner_en.png" width="400" alt="Clean the disk" /> | <img src="docs/screenshots/security_en.png" width="400" alt="Security checks" /> |
 | **Homebrew** | **SSH keys** |
 | <img src="docs/screenshots/homebrew_en.png" width="400" alt="Homebrew" /> | <img src="docs/screenshots/ssh_en.png" width="400" alt="SSH keys" /> |
+| **Section page** | **VirusTotal** |
+| <img src="docs/screenshots/section_en.png" width="400" alt="Security section page" /> | <img src="docs/screenshots/virustotal_en.png" width="400" alt="VirusTotal" /> |
 
 <p align="center">
   <strong>Menu bar and notifications</strong><br />
@@ -52,7 +54,7 @@ Octopus is available in English and French, following your Mac's language or the
 
 ### 🏠 Home
 
-Your Mac's health score and its rings (CPU, memory, security, disk, battery), the things to do (Mole to install or update, disk almost full, security issues, Full Disk Access), the latest commands you ran, and a shortcut to every tool.
+Your Mac's health score and its rings (CPU, memory, security, disk, battery), the things to do (Mole to install or update, disk almost full, security issues, Full Disk Access), the latest commands you ran, and a card for each section, in its color, with its tools.
 
 ### 🧹 Cleanup (Mole)
 
@@ -93,6 +95,10 @@ Your Mac's health score and its rings (CPU, memory, security, disk, battery), th
 ### ⚙️ Mole itself
 
 Touch ID for `sudo` and shell completion, with their current state shown when the tool opens. Mole updates: Octopus spots a new version and updates it with Homebrew or `mo update`, depending on how Mole was installed. **Settings › Updates** shows Octopus and Mole versions side by side (green when up to date, orange when an update is available), and a discreet link to uninstall Mole. If Mole is missing, Octopus says so in every Mole tool and offers to install it.
+
+### 🧭 Section pages
+
+Click a section title in the sidebar, a card on the home screen, or press **⌘1** to **⌘6**: the section's page lists its tools with a detailed description, tags (Mole or native, deletes files, administrator, network…), their live status (Homebrew updates, startup items to check, security, space to reclaim, Mac health…), when you last opened them, and a quick action (run the preview, check now, choose files, enable Touch ID…). Arrow keys move between tools, **⌘0** goes back home. An orange dot next to a section in the sidebar means one of its tools needs your attention. On the Security page, drop an app to inspect it, or other files to have them checked by VirusTotal.
 
 ### 🎨 Interface
 
@@ -159,6 +165,15 @@ Octopus checks for a new version at launch, then once a day. A banner announces 
 From a 0.x version (the Swift version), the update to 1.0 installs as usual, and your preferences (theme, language, Homebrew exclusions) carry over.
 
 ## 📝 Changelog
+
+### 1.3.0
+- **Section pages**: click a section title in the sidebar (or press ⌘1 to ⌘6) to open its page. Every tool shows a detailed description, tags (Mole or native, deletes files, administrator…), its live status, when you last opened it, and a quick action (run the preview, check now, choose files…). Arrow keys move between tools.
+- **Home**: a card for each section, in its color, under the latest commands; the latest commands now fit on two columns.
+- Sidebar: an orange dot next to a section when one of its tools needs your attention.
+- Security page: drop an app to open it in the App inspector, or other files to have them checked by VirusTotal.
+- ⌘0 goes back to the home screen.
+- Homebrew: "Everything is up to date" in green, a single Refresh button in the Consistency tab (it also rescans the apps), and "0 bytes" in green when there is nothing to clean.
+- Terminal: clearer text before a command is run.
 
 ### 1.2.0
 - **VirusTotal**: new Security tool. Drop files or apps to have them checked by over 70 antivirus engines: only the file's hash is sent. An unknown file can be uploaded on request, with live upload progress (percentage, speed, time left) and analysis progress. Detailed report per engine, account quotas, and the API key kept in the Keychain.

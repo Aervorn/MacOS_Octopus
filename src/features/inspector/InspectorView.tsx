@@ -35,6 +35,15 @@ export function InspectorView() {
     setLoading(false);
   };
 
+  // App choisie ou déposée sur la page de la section Sécurité
+  useEffect(() => {
+    const path = useApp.getState().pendingInspect;
+    if (path) {
+      useApp.setState({ pendingInspect: null });
+      inspect(path);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
   // Glisser-déposer d'une app sur la fenêtre
   useEffect(() => {
     const unlisten = getCurrentWebview().onDragDropEvent((event) => {

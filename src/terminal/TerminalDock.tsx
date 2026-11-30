@@ -65,7 +65,7 @@ export function TerminalDock({ context }: { context: string }) {
           <strong>{running ? tr("Une commande tourne dans un autre outil") : tr("Aucune commande lancée")}</strong>
           <span>{running
             ? tr("Elle se termine en arrière-plan ; reviens dans son outil pour la suivre.")
-            : tr("Choisis une commande à gauche, règle ses options, puis lance-la.")}</span>
+            : tr("Règle les options ci-dessus puis clique sur « Lancer » (⌘⏎) : la sortie de la commande s'affichera ici.")}</span>
           {/* Une commande peut attendre une réponse (Entrée, mot de passe) : on mène à elle */}
           {running && run && (
             <button className="button small" onClick={() => useApp.getState().select(run.context)}>{tr("Afficher « {{0}} »", run.title)}</button>

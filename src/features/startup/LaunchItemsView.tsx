@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { CirclePause, CirclePlay, FileText, RefreshCw, Settings, Cog, Trash2, TriangleAlert } from "lucide-react";
 import { useTr } from "../../i18n";
+import { useApp } from "../../app/store";
 import { fileIcon, useIcons } from "../../lib/icons";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { ErrorBanner } from "../../ui/Card";
@@ -27,8 +28,10 @@ export type LaunchItem = {
 const SCOPE_TITLE: Record<Scope, string> = { user: "Mon compte", allUsers: "Tous les utilisateurs", system: "Système (root)" };
 const SCOPE_RANK: Record<Scope, number> = { user: 0, allUsers: 1, system: 2 };
 
-const isOrphan = (i: LaunchItem) => i.programExists === false;
-const isSuspicious = (s: Signer) => s.kind === "unsigned" || s.kind === "adHoc";
+export const isOrphan = (i: LaunchItem) => i.programExists === false;
+export const isSuspicious = (s: Signer) => s.kind === "unsigned" || s.kind === "adHoc";
+/** Éléments « à vérifier » : programme introuvable, non signé ou signé localement. */
+export const countProblems = (items: LaunchItem[]) => items.filter((i) => isOrphan(i) || isSuspicious(i.signer)).length;
 const isDisabled = (i: LaunchItem) => i.state.kind === "disabled";
 const fileName = (path: string) => path.split("/").pop() ?? path;
 const appName = (app: string) => fileName(app).replace(/\.app$/, "");
@@ -83,6 +86,8 @@ function BackgroundItemsTab() {
     try {
       const list = await invoke<LaunchItem[]>("launch_items_list");
       setItems(list);
+      // Repris par la page de la section et la pastille de la barre latérale
+      useApp.setState({ startupProblems: countProblems(list) });
       // La sélection ne garde que ce qui existe encore
       setSelected((s) => new Set([...s].filter((p) => list.some((i) => i.path === p))));
     } catch (e) {

@@ -14,6 +14,7 @@ import { Ring } from "../../ui/Ring";
 import { levelColor, summarize } from "../security/api";
 import { relativeWithDate } from "../../lib/text";
 import { healthMessage, memoryPressure } from "../../lib/moleText";
+import { SectionCards } from "../section/SectionCards";
 
 type Todo = { id: string; title: string; detail: string; action: string; color: string; run: () => void };
 
@@ -33,7 +34,7 @@ export function HomeView() {
 
   useEffect(() => {
     if (!installed) return;
-    invoke<MoleHistory>("mole_history", { limit: 5 }).then((h) => setSessions(h.sessions ?? [])).catch(() => setSessions([]));
+    invoke<MoleHistory>("mole_history", { limit: 4 }).then((h) => setSessions(h.sessions ?? [])).catch(() => setSessions([]));
   }, [installed]);
 
   // Choses à faire, d'après ce qu'Octopus sait déjà
@@ -127,8 +128,11 @@ export function HomeView() {
         </div>
         {sessions === null && installed && <p className="muted">{tr("Lecture de l'historique…")}</p>}
         {sessions?.length === 0 && <p className="muted">{tr("Aucune opération")}</p>}
-        {sessions?.map((s, i) => <RecentRow key={i} session={s} />)}
+        {/* Deux colonnes : quatre commandes sur deux lignes, l'accueil tient sans ascenseur */}
+        {sessions && sessions.length > 0 && <div className="recent-grid">{sessions.map((s, i) => <RecentRow key={i} session={s} />)}</div>}
       </section>
+
+      <SectionCards />
     </div>
   );
 }

@@ -42,6 +42,8 @@ Octopus est disponible en français et en anglais, selon la langue de ton Mac ou
 | <img src="docs/screenshots/disk-cleaner_fr.png" width="400" alt="Nettoyer le disque" /> | <img src="docs/screenshots/security_fr.png" width="400" alt="Vérifications de sécurité" /> |
 | **Homebrew** | **Clés SSH** |
 | <img src="docs/screenshots/homebrew_fr.png" width="400" alt="Homebrew" /> | <img src="docs/screenshots/ssh_fr.png" width="400" alt="Clés SSH" /> |
+| **Page de section** | **VirusTotal** |
+| <img src="docs/screenshots/section_fr.png" width="400" alt="Page de la section Sécurité" /> | <img src="docs/screenshots/virustotal_fr.png" width="400" alt="VirusTotal" /> |
 
 <p align="center">
   <strong>Barre des menus et notifications</strong><br />
@@ -52,7 +54,7 @@ Octopus est disponible en français et en anglais, selon la langue de ton Mac ou
 
 ### 🏠 Accueil
 
-Le score de santé du Mac et ses anneaux (processeur, mémoire, sécurité, disque, batterie), les choses à faire (Mole à installer ou à mettre à jour, disque presque plein, points de sécurité, accès complet au disque), les dernières commandes lancées et un raccourci vers chaque outil.
+Le score de santé du Mac et ses anneaux (processeur, mémoire, sécurité, disque, batterie), les choses à faire (Mole à installer ou à mettre à jour, disque presque plein, points de sécurité, accès complet au disque), les dernières commandes lancées et une carte par section, à sa couleur, avec ses outils.
 
 ### 🧹 Nettoyage (Mole)
 
@@ -93,6 +95,10 @@ Le score de santé du Mac et ses anneaux (processeur, mémoire, sécurité, disq
 ### ⚙️ Mole lui-même
 
 Touch ID pour `sudo` et complétion du shell, avec leur état affiché à l'ouverture de l'outil. Mises à jour de Mole : Octopus repère une nouvelle version et la met à jour avec Homebrew ou `mo update`, selon la façon dont Mole a été installé. **Réglages › Mises à jour** montre les versions d'Octopus et de Mole côte à côte (en vert si elles sont à jour, en orange si une mise à jour existe), et un lien discret pour désinstaller Mole. Si Mole est absent, Octopus le signale dans chaque outil de Mole et propose de l'installer.
+
+### 🧭 Pages de section
+
+Clique sur le titre d'une section dans la barre latérale, sur une carte de l'accueil, ou appuie sur **⌘1** à **⌘6** : la page de la section liste ses outils avec une description détaillée, des pastilles (Mole ou natif, supprime des fichiers, administrateur, réseau…), leur état en direct (mises à jour Homebrew, éléments de démarrage à vérifier, sécurité, place à récupérer, santé du Mac…), leur dernière ouverture, et une action rapide (lancer l'aperçu, vérifier maintenant, choisir des fichiers, activer Touch ID…). Les flèches passent d'un outil à l'autre, **⌘0** ramène à l'accueil. Un point orange à côté d'une section, dans la barre latérale, signale qu'un de ses outils demande ton attention. Sur la page Sécurité, dépose une app pour l'inspecter, ou d'autres fichiers pour les faire vérifier par VirusTotal.
 
 ### 🎨 Interface
 
@@ -159,6 +165,15 @@ Octopus vérifie au lancement, puis une fois par jour, si une nouvelle version e
 Depuis une version 0.x (version Swift), la mise à jour vers la 1.0 s'installe comme d'habitude, et tes préférences (thème, langue, exclusions Homebrew) sont reprises.
 
 ## 📝 Historique des versions
+
+### 1.3.0
+- **Pages de section** : clique sur le titre d'une section dans la barre latérale (ou appuie sur ⌘1 à ⌘6) pour ouvrir sa page. Chaque outil y a une description détaillée, des pastilles (Mole ou natif, supprime des fichiers, administrateur…), son état en direct, sa dernière ouverture et une action rapide (lancer l'aperçu, vérifier maintenant, choisir des fichiers…). Les flèches passent d'un outil à l'autre.
+- **Accueil** : une carte par section, à sa couleur, sous les dernières commandes ; les dernières commandes tiennent maintenant sur deux colonnes.
+- Barre latérale : un point orange à côté d'une section quand un de ses outils demande ton attention.
+- Page Sécurité : dépose une app pour l'ouvrir dans l'Inspecteur d'app, ou d'autres fichiers pour les faire vérifier par VirusTotal.
+- ⌘0 ramène à l'accueil.
+- Homebrew : « Tout est à jour » en vert, un seul bouton « Actualiser » dans l'onglet Cohérence (il relance aussi l'analyse des apps), et « 0 octets » en vert quand il n'y a rien à nettoyer.
+- Terminal : texte plus clair avant le lancement d'une commande.
 
 ### 1.2.0
 - **VirusTotal** : nouvel outil de la section Sécurité. Dépose des fichiers ou des apps pour les faire vérifier par plus de 70 antivirus : seule l'empreinte du fichier est envoyée. Un fichier inconnu peut être envoyé sur demande, avec la progression de l'envoi en direct (pourcentage, vitesse, temps restant) et l'avancement de l'analyse. Rapport détaillé par antivirus, quotas du compte, clé API gardée dans le Trousseau.
