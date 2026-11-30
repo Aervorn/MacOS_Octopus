@@ -4,34 +4,26 @@
     <title>Octopus</title>
     <link>https://github.com/Aervorn/MacOS_Octopus</link>
     <item>
-      <title>Octopus 1.2.0</title>
-      <pubDate>Sun, 29 Nov 2026 15:14:40 +0000</pubDate>
-      <sparkle:version>9</sparkle:version>
-      <sparkle:shortVersionString>1.2.0</sparkle:shortVersionString>
+      <title>Octopus 1.3.0</title>
+      <pubDate>Mon, 30 Nov 2026 13:25:04 +0000</pubDate>
+      <sparkle:version>10</sparkle:version>
+      <sparkle:shortVersionString>1.3.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li><b>VirusTotal</b>: new Security tool. Drop files or apps to have them checked by over 70 antivirus engines: only the file's hash is sent. An unknown file can be uploaded on request, with live upload progress (percentage, speed, time left) and analysis progress. Detailed report per engine, account quotas, and the API key kept in the Keychain.</li>
-<li><b>Project artifacts</b>: choose the root folders of your projects with the macOS file picker, see the folders Mole scans and remove any of them.</li>
-<li><b>Settings</b>: the <code>--dry-run</code> preview can be turned off by default, tool by tool. A real run still asks for confirmation.</li>
-<li><b>Settings › Updates</b>: Mole's version next to Octopus's, in green when up to date and orange when an update is available, with install and update buttons. "Uninstall Mole" moves here, as a discreet link, and leaves the sidebar.</li>
-<li><b>Touch ID for sudo</b> and <b>Shell completion</b>: the current state shows up as soon as the tool opens. The "Status" button is gone.</li>
-<li>Sidebar: its width fits the longest label ("Slim universal apps" is no longer cut off), and it can be resized by dragging its edge (double-click to go back to automatic).</li>
-<li>Homebrew: lists scroll on their own, tabs, buttons and column headers stay in view.</li>
-<li>Mole missing: every Mole tool shows an orange banner with an "Install Mole" button.</li>
-<li>Terminal: when a command waits in another tool (a confirmation, a password), a button takes you to it.</li>
-<li>The latest Mole version is checked again after installing Mole, or if GitHub didn't answer at launch.</li>
-<li>"About" window: clearer wording ("it drives the Mole command-line tool installed on your Mac").</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li><b>VirusTotal</b> : nouvel outil de la section Sécurité. Dépose des fichiers ou des apps pour les faire vérifier par plus de 70 antivirus : seule l'empreinte du fichier est envoyée. Un fichier inconnu peut être envoyé sur demande, avec la progression de l'envoi en direct (pourcentage, vitesse, temps restant) et l'avancement de l'analyse. Rapport détaillé par antivirus, quotas du compte, clé API gardée dans le Trousseau.</li>
-<li><b>Artefacts de projets</b> : choisis les dossiers racines de tes projets avec le sélecteur de macOS, vois les dossiers que Mole scanne et retires-en si besoin.</li>
-<li><b>Réglages</b> : l'aperçu <code>--dry-run</code> peut être décoché par défaut, outil par outil. Une vraie exécution demande toujours confirmation.</li>
-<li><b>Réglages › Mises à jour</b> : la version de Mole à côté de celle d'Octopus, en vert si elle est à jour et en orange si une mise à jour existe, avec les boutons d'installation et de mise à jour. « Désinstaller Mole » arrive ici, en lien discret, et quitte la barre latérale.</li>
-<li><b>Touch ID pour sudo</b> et <b>Complétion du shell</b> : l'état s'affiche dès l'ouverture de l'outil. Le bouton « État » disparaît.</li>
-<li>Barre latérale : sa largeur s'adapte au plus long libellé (« Alléger les apps universelles » n'est plus coupé), et elle se redimensionne en tirant sur son bord (double-clic pour revenir à la largeur automatique).</li>
-<li>Homebrew : les listes défilent seules, les onglets, les boutons et les en-têtes de colonnes restent visibles.</li>
-<li>Mole absent : chaque outil de Mole affiche un bandeau orange avec un bouton « Installer Mole ».</li>
-<li>Terminal : quand une commande attend dans un autre outil (une confirmation, un mot de passe), un bouton mène à elle.</li>
-<li>La dernière version de Mole est revérifiée après l'installation de Mole, ou si GitHub n'avait pas répondu au lancement.</li>
-<li>Fenêtre « À propos » : formulation corrigée (« il pilote l'outil en ligne de commande Mole installé sur ton Mac »).</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.2.0/Octopus-1.2.0.dmg" type="application/octet-stream" sparkle:edSignature="O4lYorQSf5FG105yZJwif1edXhI+klSYlt2OsqBK5U/PTCHYyN2Rg9SHaKeCbJEzRL4QLW7zBEVZB0Yons+jAQ==" length="15069795" />
+      <description><![CDATA[<ul><li><b>Section pages</b>: click a section title in the sidebar (or press ⌘1 to ⌘6) to open its page. Every tool shows a detailed description, tags (Mole or native, deletes files, administrator…), its live status, when you last opened it, and a quick action (run the preview, check now, choose files…). Arrow keys move between tools.</li>
+<li><b>Home</b>: a card for each section, in its color, under the latest commands; the latest commands now fit on two columns.</li>
+<li>Sidebar: an orange dot next to a section when one of its tools needs your attention.</li>
+<li>Security page: drop an app to open it in the App inspector, or other files to have them checked by VirusTotal.</li>
+<li>⌘0 goes back to the home screen.</li>
+<li>Homebrew: "Everything is up to date" in green, a single Refresh button in the Consistency tab (it also rescans the apps), and "0 bytes" in green when there is nothing to clean.</li>
+<li>Terminal: clearer text before a command is run.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li><b>Pages de section</b> : clique sur le titre d'une section dans la barre latérale (ou appuie sur ⌘1 à ⌘6) pour ouvrir sa page. Chaque outil y a une description détaillée, des pastilles (Mole ou natif, supprime des fichiers, administrateur…), son état en direct, sa dernière ouverture et une action rapide (lancer l'aperçu, vérifier maintenant, choisir des fichiers…). Les flèches passent d'un outil à l'autre.</li>
+<li><b>Accueil</b> : une carte par section, à sa couleur, sous les dernières commandes ; les dernières commandes tiennent maintenant sur deux colonnes.</li>
+<li>Barre latérale : un point orange à côté d'une section quand un de ses outils demande ton attention.</li>
+<li>Page Sécurité : dépose une app pour l'ouvrir dans l'Inspecteur d'app, ou d'autres fichiers pour les faire vérifier par VirusTotal.</li>
+<li>⌘0 ramène à l'accueil.</li>
+<li>Homebrew : « Tout est à jour » en vert, un seul bouton « Actualiser » dans l'onglet Cohérence (il relance aussi l'analyse des apps), et « 0 octets » en vert quand il n'y a rien à nettoyer.</li>
+<li>Terminal : texte plus clair avant le lancement d'une commande.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.3.0/Octopus-1.3.0.dmg" type="application/octet-stream" sparkle:edSignature="nGfZCM7NsI/Gb+TpyYn2RNWEt5xrgQyAx/n4kIgSKhFP6fQZ3/I+oGENBppB2akdlOJX6fQ6cZqTUWQfwU8SBg==" length="15083537" />
     </item>
   </channel>
 </rss>
