@@ -210,7 +210,7 @@ function Scanner({ error, setError, onChangeKey, onDeleteKey }: {
 function ItemStatus({ item, tr }: { item: Item; tr: Tr }) {
   switch (item.state) {
     case "hashing": return <span className="muted small"><span className="spinner dark" /> {tr("Calcul de l'empreinte…")}</span>;
-    case "waiting": return <span className="muted small">{tr("En attente")}</span>;
+    case "waiting": return <span className="muted small" title={tr("File d'Octopus : VirusTotal n'accepte qu'une requête toutes les 15 secondes avec une clé gratuite.")}>{tr("En attente de son tour")}</span>;
     case "checking": return <span className="muted small"><span className="spinner dark" /> {tr("Interrogation de VirusTotal…")}</span>;
     case "uploading": return <UploadStatus item={item} tr={tr} />;
     case "analyzing": return <ScanStatus item={item} tr={tr} />;
@@ -274,9 +274,14 @@ function ScanStatus({ item, tr }: { item: Item; tr: Tr }) {
   useSecondTick();
   const scan = item.scan;
   const left = item.nextPoll ? (item.nextPoll - Date.now()) / 1000 : 0;
-  const label = !scan || scan.status === "queued" || scan.done === 0
-    ? tr("En file d'attente chez VirusTotal")
-    : tr("Analyse : {{0}} antivirus ont répondu", scan.done);
+  // État lu chez VirusTotal (« queued », « in-progress »), pas supposé
+  const label = !scan
+    ? tr("Fichier envoyé : lecture de l'état chez VirusTotal…")
+    : scan.done > 0
+      ? tr("Analyse : {{0}} antivirus ont répondu", scan.done)
+      : scan.status === "queued"
+        ? tr("En file d'attente chez VirusTotal")
+        : tr("Analyse en cours chez VirusTotal");
   return (
     <div className="vt-progress">
       <span className="small"><span className="spinner dark" /> {label}

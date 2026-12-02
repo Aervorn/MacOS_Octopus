@@ -107,7 +107,36 @@ pub fn menu_line(finding: &Finding, language: &str) -> String {
     }
 }
 
+/// En-tête du menu du clic gauche : « 7 mises à jour Homebrew ».
+pub fn brew_header(count: usize, language: &str) -> String {
+    if french(language) {
+        format!("{} Homebrew", plural(count, "mise à jour", "mises à jour"))
+    } else {
+        format!("{} Homebrew {}", count, if count > 1 { "updates" } else { "update" })
+    }
+}
+
+/// Ligne d'un paquet : « wget  1.24 → 1.25 ».
+pub fn brew_line(name: &str, detail: Option<&String>) -> String {
+    match detail {
+        Some(d) => format!("{name}   {d}"),
+        None => name.to_string(),
+    }
+}
+
+/// « … et 3 autres ».
+pub fn brew_more(count: usize, language: &str) -> String {
+    if french(language) {
+        format!("… et {} {}", count, if count > 1 { "autres" } else { "autre" })
+    } else {
+        format!("… and {count} more")
+    }
+}
+
 pub struct TrayLabels {
+    pub brew_none: &'static str,
+    pub brew_off: &'static str,
+    pub brew_open: &'static str,
     pub all_good: &'static str,
     pub checking: &'static str,
     pub check_now: &'static str,
@@ -120,6 +149,9 @@ pub struct TrayLabels {
 pub fn tray(language: &str) -> TrayLabels {
     if french(language) {
         TrayLabels {
+            brew_none: "Homebrew : tout est à jour",
+            brew_off: "Surveillance de Homebrew désactivée (Réglages)",
+            brew_open: "Ouvrir Homebrew dans Octopus",
             all_good: "Rien à signaler",
             checking: "Vérification en cours…",
             check_now: "Vérifier maintenant",
@@ -130,6 +162,9 @@ pub fn tray(language: &str) -> TrayLabels {
         }
     } else {
         TrayLabels {
+            brew_none: "Homebrew: everything is up to date",
+            brew_off: "Homebrew monitoring is off (Settings)",
+            brew_open: "Open Homebrew in Octopus",
             all_good: "Nothing to report",
             checking: "Checking…",
             check_now: "Check Now",

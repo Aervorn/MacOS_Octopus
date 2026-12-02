@@ -129,7 +129,7 @@ fn prefix_of(brew: &str) -> String {
 /// brew sans mise à jour automatique ni couleurs, avec un PATH complet.
 pub fn run(brew: &str, args: &[&str]) -> std::io::Result<process::Output> {
     let bin = format!("{}/bin:/usr/bin:/bin:/usr/sbin:/sbin", prefix_of(brew));
-    process::run(brew, args, &[("HOMEBREW_NO_AUTO_UPDATE", "1"), ("HOMEBREW_NO_ENV_HINTS", "1"), ("HOMEBREW_NO_COLOR", "1"), ("NO_COLOR", "1"), ("PATH", &bin)])
+    process::run(brew, args, &[("HOMEBREW_NO_AUTO_UPDATE", "1"), ("HOMEBREW_NO_ENV_HINTS", "1"), ("HOMEBREW_NO_ASK", "1"), ("HOMEBREW_NO_COLOR", "1"), ("NO_COLOR", "1"), ("PATH", &bin)])
 }
 
 /// Les sorties JSON peuvent être précédées d'avertissements : on part du premier « { » ou « [ ».
@@ -618,10 +618,13 @@ pub fn details(brew: &str, package: &Package) -> Result<Details, String> {
 
 pub const INSTALL_COMMAND: &str = r#"/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)""#;
 
+/// Ligne pour le terminal intégré. HOMEBREW_NO_ASK : depuis Homebrew 6, `brew install` et
+/// `brew upgrade` demandent « [y/n] » quand des dépendances suivent ; Octopus a déjà fait
+/// confirmer l'action (variable ignorée par les versions plus anciennes).
 pub fn command(brew: &str, args: &[&str]) -> String {
     let mut all = vec![brew.to_string()];
     all.extend(args.iter().map(|a| a.to_string()));
-    format!("HOMEBREW_NO_ENV_HINTS=1 {}", process::shell_join(&all))
+    format!("HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_ASK=1 {}", process::shell_join(&all))
 }
 
 /// `brew upgrade` des paquets choisis, formules puis casks.
@@ -708,6 +711,6 @@ mod tests {
         let o = |name: &str, kind| Outdated { id: String::new(), name: name.into(), kind, installed: String::new(), available: String::new(), pinned: false };
         let (a, b) = (o("wget", Kind::Formula), o("firefox", Kind::Cask));
         assert_eq!(upgrade_command("/opt/homebrew/bin/brew", &[&a, &b]),
-            "HOMEBREW_NO_ENV_HINTS=1 /opt/homebrew/bin/brew upgrade --formula wget && HOMEBREW_NO_ENV_HINTS=1 /opt/homebrew/bin/brew upgrade --cask firefox");
+            "HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_ASK=1 /opt/homebrew/bin/brew upgrade --formula wget && HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_ASK=1 /opt/homebrew/bin/brew upgrade --cask firefox");
     }
 }

@@ -65,6 +65,12 @@ export type Item = {
   checkedAt?: number;
 };
 
+/**
+ * Rapport encore vide : VirusTotal connaît le fichier (envoyé à l'instant, par Octopus ou une
+ * autre app) mais aucun antivirus n'a encore répondu.
+ */
+const reportPending = (r: Report) => r.engines.length === 0 && r.lastAnalysis == null;
+
 /** Une analyse demande en général une à quelques minutes : chaque interrogation coûte une requête. */
 export const POLL_EVERY = 20_000;
 const FINISHED: ItemState[] = ["found", "unknown", "error"];
@@ -155,12 +161,24 @@ async function step(item: Item) {
     if (item.state === "waiting") {
       patch(item.id, { state: "checking" });
       const r = await vtApi.lookup(item.sha256!);
-      done(r.kind === "found" ? { state: "found", report: r.report } : { state: "unknown", report: undefined });
+      if (r.kind === "found" && reportPending(r.report)) {
+        // Analyse en cours chez VirusTotal : on relit le rapport jusqu'à ce qu'il soit rempli
+        patch(item.id, { state: "analyzing", analysisId: undefined, scan: { status: "in-progress", done: 0, malicious: 0 }, nextPoll: Date.now() + POLL_EVERY });
+      } else {
+        done(r.kind === "found" ? { state: "found", report: r.report } : { state: "unknown", report: undefined });
+      }
     } else if (item.state === "uploading") {
       const analysisId = await vtApi.upload(item.path, item.id, (e) => patch(item.id, e.kind === "waiting"
         ? { waitUntil: Date.now() + e.seconds * 1000 }
         : { waitUntil: undefined, progress: e.progress }));
-      patch(item.id, { state: "analyzing", analysisId, progress: undefined, waitUntil: undefined, scan: { status: "queued", done: 0, malicious: 0 }, nextPoll: Date.now() + POLL_EVERY });
+      // Premier état demandé tout de suite (le Rust espace quand même les appels de 15 s) :
+      // on ne suppose pas « en file d'attente » sans l'avoir lu chez VirusTotal
+      patch(item.id, { state: "analyzing", analysisId, progress: undefined, waitUntil: undefined, scan: undefined, nextPoll: Date.now() });
+    } else if (item.state === "analyzing" && !item.analysisId) {
+      const r = await vtApi.lookup(item.sha256!);
+      if (r.kind === "found" && !reportPending(r.report)) done({ state: "found", report: r.report, scan: undefined });
+      else if (r.kind === "unknown") done({ state: "unknown", report: undefined, scan: undefined });
+      else patch(item.id, { nextPoll: Date.now() + POLL_EVERY });
     } else if (item.state === "analyzing") {
       const a = await vtApi.analysis(item.analysisId!);
       const scan = { status: a.status, done: a.done, malicious: a.malicious };

@@ -59,7 +59,7 @@ Your Mac's health score and its rings (CPU, memory, security, disk, battery), th
 ### 🧹 Cleanup (Mole)
 
 - **Clean the disk**: caches, logs, temporary files and leftovers of apps already uninstalled. Protected paths can be edited.
-- **Project artifacts**: old build artifacts (`node_modules`, `target`, `dist`, `.venv`…). Pick the root folders of your projects with the macOS file picker, see which folders Mole scans, and remove any of them.
+- **Project artifacts**: old build artifacts (`node_modules`, `target`, `dist`, `.venv`…). Pick the root folders of your projects with the macOS file picker, see which folders Mole scans, and remove any of them. Artifacts modified in the last 7 days (such as a project you are building) are left unchecked by Mole.
 - **Installer files**: `.dmg`, `.pkg`, `.iso`, `.xip`, `.zip` lying around.
 - **Time Machine snapshots**: local snapshots and their deletion, free space, and the purgeable space macOS frees on its own.
 - **Preview first**: `--dry-run` is checked by default on every command that deletes; a real run asks for confirmation. The generated command line is always shown before launch. In Settings, the preview can be turned off by default, tool by tool, for the commands you often run for real.
@@ -69,8 +69,8 @@ Your Mac's health score and its rings (CPU, memory, security, disk, battery), th
 - **Uninstall apps** (Mole): an app and all its related files.
 - **Slim universal apps** (Mole, Apple Silicon): removes the Intel code.
 - **Default apps**: which app opens which file type or link, and changing it, for one type or several at once. Extensions can be added to the list.
-- **Startup items**: LaunchAgents and LaunchDaemons installed by apps, with their signature and state; one-click filters (running, disabled, to check), enabling, disabling and moving several items to the Trash at once, and showing the plist. **Login items** tab: apps that open at login, with those whose app can't be found flagged, and removal from the list in a few clicks.
-- **Homebrew**: outdated packages and one-click upgrades, installed formulae and casks (with each cask's app icon), services, cleanup and `autoremove`. Every package has its own sheet: versions, dependencies, packages that use it, size on disk and Homebrew's caveats. Octopus also detects and repairs a cask stuck on “already an App at…”. A package can be excluded from updates and brought back at any time; apps that update themselves are flagged and left out of “Update all”. Uninstalling can also erase the app's data (`--zap`), warns before removing a formula other packages need, and runs `autoremove` afterwards. A **Consistency** tab finds apps updated outside Homebrew (to resync them, or to make Homebrew forget them without touching the app), manually installed apps a cask could manage (to hand over one by one or in batches), and duplicate apps. Lists scroll on their own: tabs and buttons stay in view.
+- **Startup items**: LaunchAgents and LaunchDaemons installed by apps, with their signature and state; one-click filters (running, disabled, to check), marking a checked item OK so it no longer counts as to check (it comes back if its plist changes), enabling, disabling and moving several items to the Trash at once, and showing the plist. **Login items** tab: apps that open at login, with those whose app can't be found flagged, and removal from the list in a few clicks.
+- **Homebrew**: outdated packages and one-click upgrades, installed formulae and casks (with each cask's app icon), services, cleanup and `autoremove`. Every package has its own sheet: versions, dependencies, packages that use it, size on disk and Homebrew's caveats. Octopus also detects and repairs a cask stuck on “already an App at…”. A package can be excluded from updates and brought back at any time; apps that update themselves are flagged and left out of “Update all”. Uninstalling can also erase the app's data (`--zap`), warns before removing a formula other packages need, and runs `autoremove` afterwards. A **Consistency** tab finds apps updated outside Homebrew (to resync them, or to make Homebrew forget them without touching the app), manually installed apps a cask could manage (to hand over one by one or in batches), and duplicate apps. Lists scroll on their own: tabs and buttons stay in view. Upgrades never stop on Homebrew's `[y/n]` confirmation.
 
 ### 📊 System (Mole)
 
@@ -106,7 +106,7 @@ English or French; Light, Black, Abyssal or system themes; sidebar sections and 
 
 ### 🔔 Menu bar and notifications
 
-Settings › Monitoring: Octopus checks what you choose in the background, each check with its own frequency: Homebrew updates (except pinned and excluded packages), new Mole version, low disk space (adjustable threshold), security checks turning into warnings, suggested cleanup (`mo clean` preview, adjustable threshold), new startup items (LaunchAgents and LaunchDaemons) and macOS updates. A notification is only sent when something is new, and clicking it opens the right tool. **Menu bar** option: closing the window hides it and removes Octopus from the Dock, its icon sums up what is waiting; ⌘Q always quits. **Open at login** option (starts without a window when the menu bar is on) and a **do not disturb at night** period. Everything is off by default.
+Settings › Monitoring: Octopus checks what you choose in the background, each check with its own frequency: Homebrew updates (except pinned and excluded packages), new Mole version, low disk space (adjustable threshold), security checks turning into warnings, suggested cleanup (`mo clean` preview, adjustable threshold), new startup items (LaunchAgents and LaunchDaemons) and macOS updates. A notification is only sent when something is new, and clicking it opens the right tool. **Menu bar** option: closing the window hides it and removes Octopus from the Dock, its icon sums up what is waiting: a click shows the available Homebrew updates, a double-click opens Octopus, a right-click shows the full menu; ⌘Q always quits. **Open at login** option (starts without a window when the menu bar is on) and a **do not disturb at night** period. Everything is off by default.
 
 - **Limitation:** an app that automatically quits apps with no open window will also quit Octopus when you close its window. Add Octopus to its exceptions to keep it in the menu bar.
 
@@ -165,6 +165,13 @@ Octopus checks for a new version at launch, then once a day. A banner announces 
 From a 0.x version (the Swift version), the update to 1.0 installs as usual, and your preferences (theme, language, Homebrew exclusions) carry over.
 
 ## 📝 Changelog
+
+### 1.4.0
+- **Startup items**: mark an item to check as **OK** once you have checked it: it no longer counts as to check (card, sidebar dot, section page). It comes back if its plist changes, and "Check again" undoes it.
+- **Menu bar**: a click on the icon lists the available Homebrew updates (five at most, with their versions), a double-click opens Octopus, a right-click keeps the full menu.
+- **Homebrew**: upgrades no longer stop on the `[y/n]` confirmation added in Homebrew 6.
+- **VirusTotal**: the analysis status is the one read from VirusTotal ("queued", "being scanned") instead of always "queued"; a report that is still empty (file just sent, by Octopus or another app) is read again until it is complete; "Waiting for its turn" for Octopus's own queue.
+- **Project artifacts**: explains why recent artifacts (less than 7 days old, such as a Rust project's `target/` you are building) stay unchecked in Mole.
 
 ### 1.3.0
 - **Section pages**: click a section title in the sidebar (or press ⌘1 to ⌘6) to open its page. Every tool shows a detailed description, tags (Mole or native, deletes files, administrator…), its live status, when you last opened it, and a quick action (run the preview, check now, choose files…). Arrow keys move between tools.

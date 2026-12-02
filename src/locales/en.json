@@ -1480,5 +1480,21 @@
   "Rien à vérifier": "Nothing to check",
   "Santé {{0}} · processeur {{1}}": "Health {{0}} · CPU {{1}}",
   "Sections": "Sections",
-  "1 outil": "1 tool"
+  "1 outil": "1 tool",
+  "« {{0}} » est marqué OK : il ne compte plus dans « À vérifier ».": "“{{0}}” is marked OK: it no longer counts in “To check”.",
+  "{{0}} éléments sont marqués OK : ils ne comptent plus dans « À vérifier ».": "{{0}} items are marked OK: they no longer count in “To check”.",
+  "« {{0}} » est de nouveau à vérifier.": "“{{0}}” is to check again.",
+  "{{0}} éléments sont de nouveau à vérifier.": "{{0}} items are to check again.",
+  "1 élément marqué OK": "1 item marked OK",
+  "{{0}} éléments marqués OK": "{{0}} items marked OK",
+  "L'élément compte de nouveau dans « À vérifier »": "The item counts in “To check” again",
+  "Remettre à vérifier": "Check again",
+  "Tu l'as vérifié et tu le gardes : il ne compte plus dans « À vérifier ». S'il change, il y revient.": "You checked it and are keeping it: it no longer counts in “To check”. If it changes, it comes back.",
+  "Marquer OK": "Mark OK",
+  "Marqué OK : ne compte plus dans « À vérifier ». S'il change, il y revient.": "Marked OK: no longer counts in “To check”. If it changes, it comes back.",
+  "File d'Octopus : VirusTotal n'accepte qu'une requête toutes les 15 secondes avec une clé gratuite.": "Octopus queue: VirusTotal only accepts one request every 15 seconds with a free key.",
+  "En attente de son tour": "Waiting for its turn",
+  "Fichier envoyé : lecture de l'état chez VirusTotal…": "File sent: reading its status at VirusTotal…",
+  "Analyse en cours chez VirusTotal": "Being scanned at VirusTotal",
+  "Les artefacts modifiés il y a moins de 7 jours (« <7d », comme le target/ d'un projet Rust que tu compiles) restent décochés : coche-les à la main dans la liste de Mole. Avec « Confirmer sans interaction », ils sont ignorés.": "Artifacts modified less than 7 days ago (“<7d”, like the target/ of a Rust project you build) stay unchecked: check them by hand in Mole's list. With “Confirm without interaction”, they are skipped."
 }

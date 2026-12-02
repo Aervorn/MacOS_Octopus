@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { CirclePause, CirclePlay, FileText, RefreshCw, Settings, Cog, Trash2, TriangleAlert } from "lucide-react";
+import { CircleCheck, CirclePause, CirclePlay, FileText, RefreshCw, Settings, Cog, Trash2, TriangleAlert, Undo2 } from "lucide-react";
 import { useTr } from "../../i18n";
 import { useApp } from "../../app/store";
 import { fileIcon, useIcons } from "../../lib/icons";
+import { useSettings } from "../../lib/settings";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { ErrorBanner } from "../../ui/Card";
 import { Sheet } from "../../ui/Sheet";
@@ -30,8 +31,15 @@ const SCOPE_RANK: Record<Scope, number> = { user: 0, allUsers: 1, system: 2 };
 
 export const isOrphan = (i: LaunchItem) => i.programExists === false;
 export const isSuspicious = (s: Signer) => s.kind === "unsigned" || s.kind === "adHoc";
-/** Éléments « à vérifier » : programme introuvable, non signé ou signé localement. */
-export const countProblems = (items: LaunchItem[]) => items.filter((i) => isOrphan(i) || isSuspicious(i.signer)).length;
+/** Programme introuvable, non signé ou signé localement. */
+export const isProblem = (i: LaunchItem) => isOrphan(i) || isSuspicious(i.signer);
+type Reviewed = Record<string, number | null>;
+/** Marqué OK, et le plist n'a pas changé depuis. */
+export const isReviewed = (i: LaunchItem, reviewed: Reviewed = useSettings.getState().startupReviewed) =>
+  i.path in reviewed && reviewed[i.path] === i.modified;
+/** Éléments « à vérifier » : problèmes que l'utilisateur n'a pas marqués OK. */
+export const needsReview = (i: LaunchItem, reviewed?: Reviewed) => isProblem(i) && !isReviewed(i, reviewed);
+export const countProblems = (items: LaunchItem[], reviewed?: Reviewed) => items.filter((i) => needsReview(i, reviewed)).length;
 const isDisabled = (i: LaunchItem) => i.state.kind === "disabled";
 const fileName = (path: string) => path.split("/").pop() ?? path;
 const appName = (app: string) => fileName(app).replace(/\.app$/, "");
@@ -80,14 +88,14 @@ function BackgroundItemsTab() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const reviewed = useSettings((s) => s.startupReviewed);
+  const setReviewed = useSettings((s) => s.setStartupReviewed);
 
   const reload = async () => {
     setBusy(true);
     try {
       const list = await invoke<LaunchItem[]>("launch_items_list");
       setItems(list);
-      // Repris par la page de la section et la pastille de la barre latérale
-      useApp.setState({ startupProblems: countProblems(list) });
       // La sélection ne garde que ce qui existe encore
       setSelected((s) => new Set([...s].filter((p) => list.some((i) => i.path === p))));
     } catch (e) {
@@ -96,6 +104,8 @@ function BackgroundItemsTab() {
     setBusy(false);
   };
   useEffect(() => { reload(); }, []);
+  // Repris par la page de la section et la pastille de la barre latérale
+  useEffect(() => { if (items) useApp.setState({ startupProblems: countProblems(items, reviewed) }); }, [items, reviewed]);
 
   const schedule = (i: LaunchItem): string => {
     if (i.keepAlive) return tr("Permanent");
@@ -137,19 +147,20 @@ function BackgroundItemsTab() {
     const q = search.trim().toLowerCase();
     return (items ?? [])
       .filter((i) => scope === "all" || i.scope === scope)
-      .filter((i) => !problemsOnly || isOrphan(i) || isSuspicious(i.signer))
+      .filter((i) => !problemsOnly || isProblem(i))
       .filter((i) => stateFilter === "all" || (stateFilter === "running" ? i.state.kind === "running" : isDisabled(i)))
       .filter((i) => !q || [i.label, i.program ?? "", i.owningApp ?? "", signerTitle(i.signer)].some((t) => t.toLowerCase().includes(q)))
       .sort((a, b) => SCOPE_RANK[a.scope] - SCOPE_RANK[b.scope] || a.label.localeCompare(b.label));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [items, scope, problemsOnly, search, stateFilter]);
+  }, [items, scope, problemsOnly, search, stateFilter, reviewed]);
 
   const icons = useIcons(filtered.flatMap((i) => (i.owningApp ? [fileIcon(i.owningApp)] : [])), 22);
   const chosen = (items ?? []).filter((i) => selected.has(i.path));
   const orphans = (items ?? []).filter(isOrphan).length;
   const running = (items ?? []).filter((i) => i.state.kind === "running").length;
   const disabledCount = (items ?? []).filter(isDisabled).length;
-  const problems = (items ?? []).filter((i) => isOrphan(i) || isSuspicious(i.signer)).length;
+  const problems = countProblems(items ?? [], reviewed);
+  const reviewedCount = (items ?? []).filter((i) => isProblem(i) && isReviewed(i, reviewed)).length;
 
   const toggle = (path: string) => setSelected((s) => { const n = new Set(s); if (n.has(path)) n.delete(path); else n.add(path); return n; });
   const allVisibleSelected = filtered.length > 0 && filtered.every((i) => selected.has(i.path));
@@ -199,6 +210,17 @@ function BackgroundItemsTab() {
     : tr("Les éléments sont arrêtés et leurs fichiers partent à la Corbeille. Une app qui en dépend pourrait ne plus fonctionner correctement, ou les réinstaller.")
       + (trashing.some((i) => i.scope !== "user") ? tr(" Touch ID ou ton mot de passe te seront demandés une fois.") : "");
 
+  const toReview = chosen.filter((i) => needsReview(i, reviewed));
+  const toUnreview = chosen.filter((i) => isProblem(i) && isReviewed(i, reviewed));
+  const markReviewed = (targets: LaunchItem[], ok: boolean) => {
+    setReviewed(targets.map((i) => ({ path: i.path, modified: i.modified })), ok);
+    const one = targets.length === 1;
+    setMessage(ok
+      ? (one ? tr("« {{0}} » est marqué OK : il ne compte plus dans « À vérifier ».", targets[0].label) : tr("{{0}} éléments sont marqués OK : ils ne comptent plus dans « À vérifier ».", targets.length))
+      : (one ? tr("« {{0}} » est de nouveau à vérifier.", targets[0].label) : tr("{{0}} éléments sont de nouveau à vérifier.", targets.length)));
+    setSelected(new Set());
+  };
+
   const canEnable = chosen.some(isDisabled);
   const canDisable = chosen.some((i) => !isDisabled(i));
 
@@ -217,6 +239,7 @@ function BackgroundItemsTab() {
         <button className={`ring-card shortcut ${problemsOnly ? "active" : ""}`} onClick={() => { setProblemsOnly(!problemsOnly); setStateFilter("all"); }}>
           <div className="ring-card-text"><span className="ring-card-label">{tr("À vérifier")}</span><strong className={problems ? "warn" : ""}>{items ? problems : "—"}</strong>
             {orphans > 0 && <span className="muted small">{orphans === 1 ? tr("1 élément dont le programme n'existe plus") : tr("{{0}} éléments dont le programme n'existe plus", orphans)}</span>}
+            {reviewedCount > 0 && <span className="muted small">{reviewedCount === 1 ? tr("1 élément marqué OK") : tr("{{0}} éléments marqués OK", reviewedCount)}</span>}
           </div>
         </button>
       </div>
@@ -244,6 +267,9 @@ function BackgroundItemsTab() {
         <span className="grow" />
         <button className="button" disabled={!canDisable || busy} onClick={() => setEnabled(chosen.filter((i) => !isDisabled(i)), false)}><CirclePause size={14} aria-hidden="true" />{tr("Désactiver")}</button>
         <button className="button" disabled={!canEnable || busy} onClick={() => setEnabled(chosen.filter(isDisabled), true)}><CirclePlay size={14} aria-hidden="true" />{tr("Activer")}</button>
+        {toUnreview.length > 0 && toReview.length === 0
+          ? <button className="button" onClick={() => markReviewed(toUnreview, false)} title={tr("L'élément compte de nouveau dans « À vérifier »")}><Undo2 size={14} aria-hidden="true" />{tr("Remettre à vérifier")}</button>
+          : <button className="button" disabled={toReview.length === 0} onClick={() => markReviewed(toReview, true)} title={tr("Tu l'as vérifié et tu le gardes : il ne compte plus dans « À vérifier ». S'il change, il y revient.")}><CircleCheck size={14} aria-hidden="true" />{tr("Marquer OK")}</button>}
         <button className="button" disabled={chosen.length !== 1} onClick={() => showPlist(chosen[0])}><FileText size={14} aria-hidden="true" />{tr("Voir le plist")}</button>
         <button className="button danger-outline" disabled={chosen.length === 0 || busy} onClick={() => setTrashing(chosen)}><Trash2 size={14} aria-hidden="true" />{chosen.length > 1 ? tr("Mettre les {{0}} à la Corbeille…", chosen.length) : tr("Mettre à la Corbeille…")}</button>
       </div>
@@ -270,6 +296,7 @@ function BackgroundItemsTab() {
             <tbody>
               {filtered.map((i) => {
                 const icon = i.owningApp ? icons.get(fileIcon(i.owningApp)) : null;
+                const ok = isProblem(i) && isReviewed(i, reviewed);
                 return (
                   <tr key={i.path} className={`${selected.has(i.path) ? "selected" : ""} ${isDisabled(i) ? "dimmed" : ""}`} onClick={() => toggle(i.path)} onDoubleClick={() => showPlist(i)}>
                     <td><input type="checkbox" checked={selected.has(i.path)} onChange={() => toggle(i.path)} onClick={(e) => e.stopPropagation()} aria-label={i.label} /></td>
@@ -277,7 +304,8 @@ function BackgroundItemsTab() {
                       <div className="item-cell">
                         {icon ? <img src={icon} width={22} height={22} alt="" /> : <span className="item-cell-icon">{i.scope === "system" ? <Cog size={16} /> : <Settings size={16} />}</span>}
                         <div className="item-cell-text">
-                          <span className="name" title={i.label}>{i.label}{isOrphan(i) && <span className="pill warn">{tr("Programme introuvable")}</span>}</span>
+                          <span className="name" title={i.label}>{i.label}{isOrphan(i) && <span className={ok ? "pill" : "pill warn"}>{tr("Programme introuvable")}</span>}
+                            {ok && <span className="pill ok" title={tr("Marqué OK : ne compte plus dans « À vérifier ». S'il change, il y revient.")}>OK</span>}</span>
                           <span className="muted small">{i.owningApp ? appName(i.owningApp) : fileName(i.path)}</span>
                         </div>
                       </div>
@@ -285,8 +313,8 @@ function BackgroundItemsTab() {
                     <td className="muted">{tr(SCOPE_TITLE[i.scope])}</td>
                     <td>{schedule(i)}</td>
                     <td><span className="state"><span className="dot" style={{ background: stateColor(i.state) }} />{stateTitle(i.state)}</span></td>
-                    <td title={signerHelp(i.signer)} className={isSuspicious(i.signer) ? "warn" : ""}>
-                      {isSuspicious(i.signer) && <TriangleAlert size={13} aria-hidden="true" />} {signerTitle(i.signer)}
+                    <td title={signerHelp(i.signer)} className={isSuspicious(i.signer) && !ok ? "warn" : ""}>
+                      {isSuspicious(i.signer) && !ok && <TriangleAlert size={13} aria-hidden="true" />} {signerTitle(i.signer)}
                     </td>
                     <td className={`mono small program ${isOrphan(i) ? "orphan" : "muted"}`} title={[i.program, ...i.arguments].filter(Boolean).join(" ")}>
                       {i.program ? i.program.replace(/^\/Users\/[^/]+/, "~") : "—"}

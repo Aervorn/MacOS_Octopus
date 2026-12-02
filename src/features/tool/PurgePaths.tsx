@@ -47,6 +47,9 @@ export function PurgePaths() {
           ? tr("Mole ne cherche que dans ces dossiers, jusqu'à 6 niveaux de profondeur : node_modules, target, build, dist, .venv, .next…")
           : tr("Mole cherche dans ses dossiers habituels. Ajoute la racine de tes projets s'ils sont ailleurs : Mole ne scannera plus que tes dossiers.")}
       </p>
+      <p className="muted small">
+        {tr("Les artefacts modifiés il y a moins de 7 jours (« <7d », comme le target/ d'un projet Rust que tu compiles) restent décochés : coche-les à la main dans la liste de Mole. Avec « Confirmer sans interaction », ils sont ignorés.")}
+      </p>
       {shown.length === 0
         ? <p className="muted small">{tr("Aucun dossier habituel de Mole n'existe sur ce Mac : ajoute la racine de tes projets.")}</p>
         : (

@@ -14,12 +14,12 @@ mod texts;
 use settings::{Finding, Settings, Stored, CHECKS};
 use std::collections::HashMap;
 use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, AtomicI32, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, Ordering};
 use std::sync::Mutex;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tauri::image::Image;
 use tauri::menu::{Menu, MenuBuilder, MenuItem};
-use tauri::tray::TrayIconBuilder;
+use tauri::tray::{MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager};
 use tauri_plugin_notification::NotificationExt;
 
@@ -362,6 +362,97 @@ fn tray_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
         .build()
 }
 
+/// Paquets Homebrew montrés au clic gauche.
+const BREW_MENU_MAX: usize = 5;
+
+/// Menu du clic gauche : les mises à jour Homebrew disponibles (5 au plus).
+fn brew_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
+    let monitor = app.state::<Monitor>();
+    let language = monitor.language();
+    let labels = texts::tray(&language);
+    let mut menu = MenuBuilder::new(app);
+    if monitor.settings().check("homebrew").is_none() {
+        menu = menu.item(&MenuItem::with_id(app, "brew_off", labels.brew_off, false, None::<&str>)?);
+    } else {
+        let finding = monitor.read(|s| s.runtime.findings.get("homebrew").cloned());
+        match finding {
+            Some(f) if !f.items.is_empty() => {
+                menu = menu.item(&MenuItem::with_id(app, "brew_header", texts::brew_header(f.count, &language), false, None::<&str>)?);
+                for (i, name) in f.items.iter().take(BREW_MENU_MAX).enumerate() {
+                    let line = texts::brew_line(name, f.details.get(i));
+                    menu = menu.item(&MenuItem::with_id(app, format!("brew_item:{i}"), line, true, None::<&str>)?);
+                }
+                if f.items.len() > BREW_MENU_MAX {
+                    let more = texts::brew_more(f.items.len() - BREW_MENU_MAX, &language);
+                    menu = menu.item(&MenuItem::with_id(app, "brew_more", more, true, None::<&str>)?);
+                }
+            }
+            _ => {
+                let text = if monitor.is_busy() { labels.checking } else { labels.brew_none };
+                menu = menu.item(&MenuItem::with_id(app, "brew_none", text, false, None::<&str>)?);
+            }
+        }
+    }
+    menu.separator().item(&MenuItem::with_id(app, "brew_open", labels.brew_open, true, None::<&str>)?).build()
+}
+
+/// Délai du double-clic réglé dans macOS (Réglages Système › Souris / Trackpad).
+fn double_click_interval() -> Duration {
+    #[cfg(target_os = "macos")]
+    {
+        let seconds = objc2_app_kit::NSEvent::doubleClickInterval();
+        if seconds.is_finite() && seconds > 0.05 && seconds < 2.0 {
+            return Duration::from_secs_f64(seconds);
+        }
+    }
+    Duration::from_millis(400)
+}
+
+/// Dernier clic gauche relâché sur l'icône, pour reconnaître le double-clic
+/// (tray-icon ne signale pas les doubles-clics sur macOS).
+static LAST_LEFT_CLICK: Mutex<Option<Instant>> = Mutex::new(None);
+/// Change à chaque clic : le menu d'un simple clic n'apparaît que si aucun clic n'a suivi.
+static CLICK_GENERATION: AtomicU64 = AtomicU64::new(0);
+
+/// Double-clic : ouvre Octopus. Simple clic : menu des mises à jour Homebrew, une fois passé le
+/// délai du double-clic. Le clic droit garde le menu complet (géré par tray-icon).
+fn on_tray_event(tray: &TrayIcon, event: TrayIconEvent) {
+    let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = event else { return };
+    let interval = double_click_interval();
+    let now = Instant::now();
+    let double = {
+        let mut last = LAST_LEFT_CLICK.lock().unwrap_or_else(|e| e.into_inner());
+        let double = last.is_some_and(|t| now.duration_since(t) <= interval);
+        *last = if double { None } else { Some(now) };
+        double
+    };
+    let generation = CLICK_GENERATION.fetch_add(1, Ordering::SeqCst) + 1;
+    if double {
+        show_main(tray.app_handle());
+        return;
+    }
+    let tray = tray.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(interval);
+        if CLICK_GENERATION.load(Ordering::SeqCst) == generation {
+            show_brew_menu(&tray);
+        }
+    });
+}
+
+/// Affiche le menu Homebrew sous l'icône, puis remet le menu complet (celui du clic droit).
+/// Appelé hors du fil principal : `show_menu` y tourne et ne rend la main qu'à la fermeture.
+fn show_brew_menu(tray: &TrayIcon) {
+    let app = tray.app_handle();
+    let Ok(menu) = brew_menu(app) else { return };
+    if tray.set_menu(Some(menu)).is_ok() {
+        let _ = tray.with_inner_tray_icon(|inner| inner.show_menu());
+    }
+    if let Ok(menu) = tray_menu(app) {
+        let _ = tray.set_menu(Some(menu));
+    }
+}
+
 fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
     let tray = TrayIconBuilder::with_id(TRAY_ID)
         .icon(Image::from_bytes(include_bytes!("../../icons/tray.png"))?)
@@ -369,11 +460,15 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
         .icon_as_template(true)
         .tooltip("Octopus")
         .menu(&tray_menu(app)?)
-        .show_menu_on_left_click(true)
+        // Clic gauche : menu Homebrew (on_tray_event) ; clic droit : ce menu complet
+        .show_menu_on_left_click(false)
+        .on_tray_icon_event(on_tray_event)
         .on_menu_event(|app, event| {
             let id = event.id().as_ref();
             match id {
                 "tray_open" => show_main(app),
+                "brew_open" | "brew_more" => open_tool(app, Some("homebrew".into())),
+                _ if id.starts_with("brew_item:") => open_tool(app, Some("homebrew".into())),
                 "tray_check" => check_now(app),
                 "tray_quit" => app.exit(0),
                 _ => {

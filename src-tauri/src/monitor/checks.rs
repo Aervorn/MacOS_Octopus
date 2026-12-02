@@ -27,7 +27,7 @@ pub fn run(id: &str, settings: &Settings, runtime: &mut Runtime) -> Result<Optio
 }
 
 fn finding(check: &str, target: &str, items: Vec<String>, bytes: Option<u64>, fingerprint: String) -> Finding {
-    Finding { check: check.into(), target: target.into(), count: items.len(), items, bytes, fingerprint }
+    Finding { check: check.into(), target: target.into(), count: items.len(), items, bytes, fingerprint, details: Vec::new() }
 }
 
 /// Paquets Homebrew à mettre à jour (hors paquets épinglés et exclus dans Octopus).
@@ -49,7 +49,10 @@ pub fn homebrew_finding(outdated: Vec<homebrew::Outdated>, excluded: &[String]) 
     }
     outdated.sort_by(|a, b| a.name.cmp(&b.name));
     let fingerprint = outdated.iter().map(|o| format!("{}@{}", o.id, o.available)).collect::<Vec<_>>().join(",");
-    Some(finding("homebrew", "homebrew", outdated.into_iter().map(|o| o.name).collect(), None, fingerprint))
+    let details = outdated.iter().map(|o| format!("{} → {}", o.installed, o.available)).collect();
+    let mut found = finding("homebrew", "homebrew", outdated.into_iter().map(|o| o.name).collect(), None, fingerprint);
+    found.details = details;
+    Some(found)
 }
 
 /// Nouvelle version de Mole publiée sur GitHub.
@@ -213,6 +216,18 @@ fn macos_updates() -> Result<Option<Finding>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn homebrew_menu_details_follow_names() {
+        let o = |name: &str, installed: &str, available: &str, pinned: bool| homebrew::Outdated {
+            id: format!("formula:{name}"), name: name.into(), kind: homebrew::Kind::Formula,
+            installed: installed.into(), available: available.into(), pinned,
+        };
+        let f = homebrew_finding(vec![o("wget", "1.24", "1.25", false), o("abc", "1", "2", false), o("pinned", "1", "2", true)], &["formula:abc".into()]).unwrap();
+        assert_eq!(f.items, ["wget"]);
+        assert_eq!(f.details, ["1.24 → 1.25"]);
+        assert!(homebrew_finding(vec![o("abc", "1", "2", false)], &["formula:abc".into()]).is_none());
+    }
 
     #[test]
     fn reads_df_output() {

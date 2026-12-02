@@ -101,6 +101,10 @@ pub struct Finding {
     pub bytes: Option<u64>,
     /// Change quand il y a du nouveau : on ne prévient qu'une fois par empreinte.
     pub fingerprint: String,
+    /// Détail de chaque élément pour le menu de la barre des menus, dans l'ordre de `items`
+    /// (« 1.2 → 1.3 » pour Homebrew). Vide pour les autres vérifications.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub details: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]

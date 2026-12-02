@@ -37,6 +37,12 @@ type Settings = {
   setDryRunOff: (id: string, off: boolean) => void;
   /** Préférences de la version Swift déjà reprises (une seule fois) */
   swiftMigrated: boolean;
+  /**
+   * Éléments de démarrage « à vérifier » marqués OK : chemin du plist → sa date de modification
+   * au moment du OK. Si le plist change, l'élément redevient à vérifier.
+   */
+  startupReviewed: Record<string, number | null>;
+  setStartupReviewed: (entries: { path: string; modified: number | null }[], ok: boolean) => void;
 };
 
 export type SpeedResult = { download: number | null; upload: number | null; responsiveness: number | null; baseRtt: number | null; interface: string | null; time: number };
@@ -63,8 +69,17 @@ export const useSettings = create<Settings>()(
       dryRunOff: [],
       setDryRunOff: (id, off) => set((s) => ({ dryRunOff: off ? [...new Set([...s.dryRunOff, id])] : s.dryRunOff.filter((x) => x !== id) })),
       swiftMigrated: false,
+      startupReviewed: {},
+      setStartupReviewed: (entries, ok) => set((s) => {
+        const next = { ...s.startupReviewed };
+        for (const e of entries) {
+          if (ok) next[e.path] = e.modified;
+          else delete next[e.path];
+        }
+        return { startupReviewed: next };
+      }),
     }),
-    { name: "octopus-settings", partialize: ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, sidebarWidth, toolUsage, dryRunOff, swiftMigrated }) => ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, sidebarWidth, toolUsage, dryRunOff, swiftMigrated }) },
+    { name: "octopus-settings", partialize: ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, sidebarWidth, toolUsage, dryRunOff, swiftMigrated, startupReviewed }) => ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, sidebarWidth, toolUsage, dryRunOff, swiftMigrated, startupReviewed }) },
   ),
 );
 
