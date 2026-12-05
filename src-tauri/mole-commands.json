@@ -69,6 +69,16 @@
       "nativeView": "snapshots"
     },
     {
+      "id": "toolchains",
+      "category": "cleanup",
+      "title": "Toolchains et SDK",
+      "subtitle": "Anciennes versions d'outils de développement que Mole ne supprime pas",
+      "symbol": "chevron.left.forwardslash.chevron.right",
+      "argv": [],
+      "mode": "terminal",
+      "nativeView": "toolchains"
+    },
+    {
       "id": "uninstall",
       "category": "apps",
       "title": "Désinstaller des apps",

@@ -1,6 +1,6 @@
 //! Commandes Tauri des outils natifs. Les opérations lentes passent par un fil séparé.
 
-use super::{default_apps, homebrew, hosts, inspector, launch_items, login_items, netinfo, network, ports, security, snapshots, ssh, tweaks, virustotal, Text};
+use super::{default_apps, homebrew, hosts, inspector, launch_items, login_items, netinfo, network, ports, security, snapshots, ssh, toolchains, tweaks, virustotal, Text};
 use crate::sys::icons::{self, IconCache};
 use std::collections::HashMap;
 use crate::sys::pty::{self, PtyEvent};
@@ -189,6 +189,19 @@ pub async fn snapshots_list() -> Result<Vec<snapshots::Snapshot>, String> {
 #[tauri::command]
 pub async fn snapshots_delete(stamps: Vec<String>, all: bool) -> Result<(), String> {
     blocking(move || snapshots::delete(&stamps, all)).await
+}
+
+// ---- Toolchains et SDK ----
+
+#[tauri::command]
+pub async fn toolchains_list() -> Result<Vec<toolchains::Item>, String> {
+    blocking(|| Ok(toolchains::list())).await
+}
+
+/// Renvoie les éléments qui n'ont pas pu être supprimés, avec la raison.
+#[tauri::command]
+pub async fn toolchains_remove(targets: Vec<toolchains::Target>) -> Result<Vec<toolchains::Failure>, String> {
+    blocking(move || Ok(toolchains::remove(&targets))).await
 }
 
 /// Nom de l'utilisateur courant (les ports d'autres utilisateurs demandent les droits administrateur).

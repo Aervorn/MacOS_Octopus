@@ -79,7 +79,7 @@ function MoleUpdateRow() {
 }
 
 export function SettingsView() {
-  const { tr } = useTr();
+  const { tr, language: uiLanguage } = useTr();
   const { theme, language, setTheme, setLanguage } = useSettings();
   const info = useApp((s) => s.info);
   const updater = useUpdater();
@@ -144,8 +144,8 @@ export function SettingsView() {
             ? <button className="button primary" disabled={updater.progress !== null} onClick={updater.install}>{updater.progress !== null ? `${Math.round(updater.progress * 100)} %` : tr("Installer et relancer")}</button>
             : <button className="button" disabled={updater.checking} onClick={updater.checkNow}>{updater.checking && <span className="spinner dark" />}{tr("Rechercher les mises à jour")}</button>}
         </div>
-        {updater.update && releaseNotes(updater.update.body).length > 0 && (
-          <ul className="update-notes">{releaseNotes(updater.update.body).map((n, i) => <li key={i}>{n}</li>)}</ul>
+        {releaseNotes(updater.update, uiLanguage).length > 0 && (
+          <ul className="update-notes">{releaseNotes(updater.update, uiLanguage).map((n, i) => <li key={i}>{n}</li>)}</ul>
         )}
         <MoleUpdateRow />
       </section>

@@ -6,7 +6,7 @@
 #   3. signe l'app avec le certificat auto-signé et vérifie la signature ;
 #   4. crée le DMG avec sa fenêtre d'installation (fond, icônes placées, raccourci Applications) ;
 #   5. prépare les notes de version (historique de README.md + SHA-256) ;
-#   6. écrit dist/latest.json (mises à jour Tauri) et appcast.xml (mises à jour Sparkle, pour
+#   6. écrit dist/latest.json (mises à jour Tauri, notes en anglais et en français) et appcast.xml (mises à jour Sparkle, pour
 #      les versions Swift encore installées : Sparkle installe alors cette version à leur place).
 #
 # Prérequis : brew install create-dmg, rustup, le certificat « Aervorn Code Signing », la clé
@@ -167,11 +167,25 @@ import json, sys, datetime
 version, repo, sig_path, notes_path = sys.argv[1:5]
 signature = open(sig_path).read().strip()
 notes = open(notes_path).read().split("## Installation")[0].replace("## What's new", "").strip()
+
+def changelog(readme):
+    """Section « ### <version> » de l'historique d'un README."""
+    lines, on = [], False
+    for line in open(readme, encoding="utf-8").read().splitlines():
+        if line == f"### {version}":
+            on = True
+        elif on and line.startswith("##"):
+            break
+        elif on:
+            lines.append(line)
+    return "\n".join(lines).strip()
 url = f"https://github.com/{repo}/releases/download/v{version}/Octopus-{version}.app.tar.gz"
 platform = {"signature": signature, "url": url}
 latest = {
     "version": version,
     "notes": notes,
+    # Notes en français : Octopus (1.5.0 et suivantes) les montre quand l'interface est en français
+    "notes_fr": changelog("README.fr.md"),
     "pub_date": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     # Le même binaire universel sert les deux architectures
     "platforms": {"darwin-aarch64": platform, "darwin-x86_64": platform},

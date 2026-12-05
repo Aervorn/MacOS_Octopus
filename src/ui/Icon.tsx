@@ -1,6 +1,6 @@
 // Icônes : correspondance entre les symboles SF Symbols du manifeste et Lucide.
 import {
-  BadgeCheck, BriefcaseMedical, Bug, FileLock, Flame, Hand, LockKeyhole, MemoryStick, RefreshCw, ShieldHalf,
+  BadgeCheck, BriefcaseMedical, Bug, CodeXml, FileLock, Flame, Hand, LockKeyhole, MemoryStick, RefreshCw, ShieldHalf,
   Activity, AppWindow, CircleArrowDown, ChartPie, CircleMinus, Coffee, Fingerprint, Gauge, Hammer,
   History, Key, LayoutGrid, Network, Package, Power, ScanSearch, Scissors, Settings, ShieldCheck,
   SlidersHorizontal, Sparkles, Folder, FileCog, Camera, PanelBottom, Search, SquareX, TextCursor, Trash2, Waypoints, Wrench, Zap, type LucideIcon,
@@ -12,6 +12,7 @@ const SYMBOLS: Record<string, LucideIcon> = {
   bolt: Zap,
   "chart.pie": ChartPie,
   "checkmark.shield": ShieldCheck,
+  "chevron.left.forwardslash.chevron.right": CodeXml,
   "clock.arrow.circlepath": History,
   "gauge.with.dots.needle.67percent": Gauge,
   gearshape: Settings,

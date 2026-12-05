@@ -19,6 +19,7 @@ export const TOOL_DESCRIPTION: Record<string, string> = {
   clean: "Vide les caches, logs et fichiers temporaires des apps et du système, et les restes d'apps déjà désinstallées. Les chemins protégés ne sont jamais touchés, et l'aperçu montre tout avant de supprimer.",
   purge: "Retrouve dans tes dossiers de projets les dossiers de build qui se reconstruisent : node_modules, target, dist, .venv… Choisis les dossiers racines à scanner ; les projets modifiés ces 7 derniers jours sont laissés de côté par défaut.",
   installer: "Repère les installeurs téléchargés puis oubliés une fois l'app installée : .dmg, .pkg, .iso, .xip et .zip, dans Téléchargements et ailleurs.",
+  toolchains: "Les anciennes versions que Mole signale sans y toucher : toolchains Rust, versions de l'Android NDK, archives Xcode et runtimes des simulateurs. Chacune avec sa taille ; celle par défaut et la plus récente sont signalées.",
   snapshots: "Liste les instantanés locaux de Time Machine avec leur date, et permet de les supprimer. Explique aussi l'espace « purgeable » que macOS libère de lui-même.",
   uninstall: "Supprime une app avec tout ce qu'elle laisse derrière elle : préférences, caches, conteneurs, agents de démarrage et fichiers d'assistance. Mole liste chaque fichier avant de supprimer.",
   slim: "Les apps universelles embarquent une version Apple Silicon et une version Intel. Mole retire la seconde pour gagner de la place ; elle revient à chaque mise à jour de l'app.",
@@ -58,6 +59,7 @@ export const TAGS: Record<TagId, { label: string; tone: "neutral" | "accent" | "
 /** Pastilles qui ne se déduisent pas du catalogue des commandes. */
 const EXTRA_TAGS: Record<string, TagId[]> = {
   snapshots: ["admin"],
+  toolchains: ["deletes"],
   startup: ["admin"],
   ports: ["admin"],
   touchid: ["admin"],

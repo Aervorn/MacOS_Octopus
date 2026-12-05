@@ -16,6 +16,7 @@ import { InspectorView } from "../inspector/InspectorView";
 import { NetworkView } from "../network/NetworkView";
 import { PortsView } from "../ports/PortsView";
 import { SnapshotsView } from "../snapshots/SnapshotsView";
+import { ToolchainsView } from "../toolchains/ToolchainsView";
 import { LaunchItemsView } from "../startup/LaunchItemsView";
 import { DefaultAppsView } from "../defaultapps/DefaultAppsView";
 import { TweaksView } from "../tweaks/TweaksView";
@@ -26,7 +27,7 @@ import { VirusTotalView } from "../virustotal/VirusTotalView";
 /** Vues natives déjà portées. */
 const NATIVE_VIEWS: Record<string, ComponentType> = {
   status: StatusView, history: HistoryView, analyze: DiskView,
-  security: SecurityView, inspector: InspectorView, network: NetworkView, ports: PortsView, snapshots: SnapshotsView,
+  security: SecurityView, inspector: InspectorView, network: NetworkView, ports: PortsView, snapshots: SnapshotsView, toolchains: ToolchainsView,
   startup: LaunchItemsView, defaultApps: DefaultAppsView, tweaks: TweaksView, ssh: SSHView, homebrew: HomebrewView,
   virustotal: VirusTotalView,
 };

@@ -127,6 +127,8 @@ pub fn run() {
             tools::commands::ports_stop,
             tools::commands::snapshots_list,
             tools::commands::snapshots_delete,
+            tools::commands::toolchains_list,
+            tools::commands::toolchains_remove,
             tools::commands::current_user,
             tools::commands::launch_items_list,
             tools::commands::launch_items_set_enabled,

@@ -62,6 +62,7 @@ Your Mac's health score and its rings (CPU, memory, security, disk, battery), th
 - **Project artifacts**: old build artifacts (`node_modules`, `target`, `dist`, `.venv`…). Pick the root folders of your projects with the macOS file picker, see which folders Mole scans, and remove any of them. Artifacts modified in the last 7 days (such as a project you are building) are left unchecked by Mole.
 - **Installer files**: `.dmg`, `.pkg`, `.iso`, `.xip`, `.zip` lying around.
 - **Time Machine snapshots**: local snapshots and their deletion, free space, and the purgeable space macOS frees on its own.
+- **Toolchains and SDKs**: what Mole points out but leaves alone: Rust toolchains, Android NDK versions, Xcode archives and simulator runtimes, each with its size. The default toolchain, the newest version and the latest archive of each app are marked; NDK versions and archives go to the Trash.
 - **Preview first**: `--dry-run` is checked by default on every command that deletes; a real run asks for confirmation. The generated command line is always shown before launch. In Settings, the preview can be turned off by default, tool by tool, for the commands you often run for real.
 
 ### 📦 App management
@@ -106,7 +107,7 @@ English or French; Light, Black, Abyssal or system themes; sidebar sections and 
 
 ### 🔔 Menu bar and notifications
 
-Settings › Monitoring: Octopus checks what you choose in the background, each check with its own frequency: Homebrew updates (except pinned and excluded packages), new Mole version, low disk space (adjustable threshold), security checks turning into warnings, suggested cleanup (`mo clean` preview, adjustable threshold), new startup items (LaunchAgents and LaunchDaemons) and macOS updates. A notification is only sent when something is new, and clicking it opens the right tool. **Menu bar** option: closing the window hides it and removes Octopus from the Dock, its icon sums up what is waiting: a click shows the available Homebrew updates, a double-click opens Octopus, a right-click shows the full menu; ⌘Q always quits. **Open at login** option (starts without a window when the menu bar is on) and a **do not disturb at night** period. Everything is off by default.
+Settings › Monitoring: Octopus checks what you choose in the background, each check with its own frequency: Homebrew updates (except pinned and excluded packages), new Mole version, low disk space (adjustable threshold), security checks turning into warnings, suggested cleanup (`mo clean` preview, adjustable threshold), new startup items (LaunchAgents and LaunchDaemons) and macOS updates. A notification is only sent when something is new, and clicking it opens the right tool. **Menu bar** option: closing the window hides it and removes Octopus from the Dock, its icon sums up what is waiting, with the number of available Homebrew updates next to it: a click shows the available Homebrew updates, a double-click opens Octopus, a right-click shows the full menu; ⌘Q always quits. **Open at login** option (starts without a window when the menu bar is on) and a **do not disturb at night** period. Everything is off by default.
 
 - **Limitation:** an app that automatically quits apps with no open window will also quit Octopus when you close its window. Add Octopus to its exceptions to keep it in the menu bar.
 
@@ -160,11 +161,16 @@ Octopus collects nothing and sends nothing about you: no account, no analytics, 
 
 ## 🔄 Updating
 
-Octopus checks for a new version at launch, then once a day. A banner announces it with what's new; **Install and relaunch** does the rest. You can also check from **Settings › Updates**. Updates are signed, and Octopus refuses any file that wasn't signed by the author.
+Octopus checks for a new version at launch, then once a day. A banner announces it with what's new, in the app's language; **Install and relaunch** does the rest. You can also check from **Settings › Updates**. Updates are signed, and Octopus refuses any file that wasn't signed by the author.
 
 From a 0.x version (the Swift version), the update to 1.0 installs as usual, and your preferences (theme, language, Homebrew exclusions) carry over.
 
 ## 📝 Changelog
+
+### 1.5.0
+- **Toolchains and SDKs** (new tool, Cleanup section): older Rust toolchains, Android NDK versions, Xcode archives and simulator runtimes, which Mole points out without removing. Each comes with its size and a button to show it in the Finder; the default toolchain, the newest version and the latest archive of each app are marked. NDK versions and archives go to the Trash.
+- **Menu bar**: the number of available Homebrew updates is shown next to the icon.
+- **Updates**: the release notes in the update banner and in Settings follow the app's language (from the next update on).
 
 ### 1.4.0
 - **Startup items**: mark an item to check as **OK** once you have checked it: it no longer counts as to check (card, sidebar dot, section page). It comes back if its plist changes, and "Check again" undoes it.

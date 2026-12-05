@@ -480,16 +480,27 @@ fn setup_tray(app: &AppHandle) -> tauri::Result<()> {
             }
         })
         .build(app)?;
+    // Résultats gardés du lancement précédent : le nombre s'affiche tout de suite
+    let _ = tray.set_title(brew_badge(&app.state::<Monitor>()));
     tray.set_visible(app.state::<Monitor>().menu_bar())
 }
 
-/// Menu et visibilité de l'icône à jour (résultats, langue, réglage).
+/// Nombre de mises à jour Homebrew disponibles, affiché à droite de l'icône (rien s'il n'y en a
+/// pas, ou si la vérification Homebrew est désactivée).
+fn brew_badge(monitor: &Monitor) -> Option<String> {
+    monitor.settings().check("homebrew")?;
+    monitor.read(|s| s.runtime.findings.get("homebrew").map(|f| f.count)).filter(|&n| n > 0).map(|n| n.to_string())
+}
+
+/// Menu, nombre de mises à jour Homebrew et visibilité de l'icône à jour (résultats, langue, réglage).
 pub fn refresh_tray(app: &AppHandle) {
     let Some(tray) = app.tray_by_id(TRAY_ID) else { return };
     if let Ok(menu) = tray_menu(app) {
         let _ = tray.set_menu(Some(menu));
     }
-    let _ = tray.set_visible(app.state::<Monitor>().menu_bar());
+    let monitor = app.state::<Monitor>();
+    let _ = tray.set_title(brew_badge(&monitor));
+    let _ = tray.set_visible(monitor.menu_bar());
 }
 
 /// Langue de l'interface : notifications et menu de l'icône suivent.

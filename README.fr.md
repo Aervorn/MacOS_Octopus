@@ -62,6 +62,7 @@ Le score de santé du Mac et ses anneaux (processeur, mémoire, sécurité, disq
 - **Artefacts de projets** : vieux artefacts de build (`node_modules`, `target`, `dist`, `.venv`…). Choisis les dossiers racines de tes projets avec le sélecteur de macOS, vois les dossiers que Mole scanne et retires-en si besoin. Les artefacts modifiés depuis moins de 7 jours (un projet que tu compiles, par exemple) restent décochés par Mole.
 - **Fichiers d'installation** : `.dmg`, `.pkg`, `.iso`, `.xip`, `.zip` qui traînent.
 - **Instantanés Time Machine** : les copies locales et leur suppression, l'espace libre, et l'espace purgeable que macOS libère tout seul.
+- **Toolchains et SDK** : ce que Mole signale sans y toucher : toolchains Rust, versions de l'Android NDK, archives Xcode et runtimes des simulateurs, chacun avec sa taille. La toolchain par défaut, la version la plus récente et la dernière archive de chaque app sont signalées ; les versions du NDK et les archives vont à la Corbeille.
 - **Aperçu d'abord** : `--dry-run` est coché par défaut sur toutes les commandes qui suppriment ; une vraie exécution demande confirmation. La ligne de commande générée est toujours affichée avant le lancement. Dans les Réglages, l'aperçu peut être décoché par défaut, outil par outil, pour les commandes que tu lances souvent pour de vrai.
 
 ### 📦 Gestion des apps
@@ -106,7 +107,7 @@ Français ou anglais ; thèmes Clair, Noir, Abyssal ou comme macOS ; sections de
 
 ### 🔔 Barre des menus et notifications
 
-Réglages › Surveillance : Octopus vérifie en arrière-plan ce que tu choisis, chaque vérification avec sa fréquence : mises à jour Homebrew (hors paquets épinglés et exclus), nouvelle version de Mole, espace disque faible (seuil réglable), vérifications de sécurité en alerte, nettoyage conseillé (aperçu de `mo clean`, seuil réglable), nouveaux éléments de démarrage (LaunchAgents et LaunchDaemons) et mises à jour de macOS. Une notification ne part que s'il y a du nouveau, et un clic dessus ouvre le bon outil. Option **barre des menus** : fermer la fenêtre la masque et retire Octopus du Dock, son icône résume ce qui attend : un clic montre les mises à jour Homebrew disponibles, un double-clic ouvre Octopus, un clic droit affiche le menu complet ; ⌘Q le quitte toujours. Option **ouverture à la connexion** (démarrage sans fenêtre avec la barre des menus) et plage **ne pas déranger la nuit**. Tout est désactivé par défaut.
+Réglages › Surveillance : Octopus vérifie en arrière-plan ce que tu choisis, chaque vérification avec sa fréquence : mises à jour Homebrew (hors paquets épinglés et exclus), nouvelle version de Mole, espace disque faible (seuil réglable), vérifications de sécurité en alerte, nettoyage conseillé (aperçu de `mo clean`, seuil réglable), nouveaux éléments de démarrage (LaunchAgents et LaunchDaemons) et mises à jour de macOS. Une notification ne part que s'il y a du nouveau, et un clic dessus ouvre le bon outil. Option **barre des menus** : fermer la fenêtre la masque et retire Octopus du Dock, son icône résume ce qui attend, avec à côté le nombre de mises à jour Homebrew disponibles : un clic montre les mises à jour Homebrew disponibles, un double-clic ouvre Octopus, un clic droit affiche le menu complet ; ⌘Q le quitte toujours. Option **ouverture à la connexion** (démarrage sans fenêtre avec la barre des menus) et plage **ne pas déranger la nuit**. Tout est désactivé par défaut.
 
 - **Limite :** une app qui quitte automatiquement les apps sans fenêtre ouverte fermera aussi Octopus quand tu fermes sa fenêtre. Ajoute Octopus à ses exceptions pour le garder dans la barre des menus.
 
@@ -160,11 +161,16 @@ Octopus ne collecte et n'envoie rien sur toi : pas de compte, pas de statistique
 
 ## 🔄 Mettre à jour
 
-Octopus vérifie au lancement, puis une fois par jour, si une nouvelle version existe. Un bandeau l'annonce avec ses nouveautés ; **Installer et relancer** fait le reste. La vérification peut aussi être lancée depuis **Réglages › Mises à jour**. Les mises à jour sont signées, et Octopus refuse tout fichier qui n'a pas été signé par l'auteur.
+Octopus vérifie au lancement, puis une fois par jour, si une nouvelle version existe. Un bandeau l'annonce avec ses nouveautés, dans la langue de l'app ; **Installer et relancer** fait le reste. La vérification peut aussi être lancée depuis **Réglages › Mises à jour**. Les mises à jour sont signées, et Octopus refuse tout fichier qui n'a pas été signé par l'auteur.
 
 Depuis une version 0.x (version Swift), la mise à jour vers la 1.0 s'installe comme d'habitude, et tes préférences (thème, langue, exclusions Homebrew) sont reprises.
 
 ## 📝 Historique des versions
+
+### 1.5.0
+- **Toolchains et SDK** (nouvel outil, section Nettoyage) : anciennes toolchains Rust, versions de l'Android NDK, archives Xcode et runtimes des simulateurs, que Mole signale sans les supprimer. Chacun avec sa taille et un bouton pour l'afficher dans le Finder ; la toolchain par défaut, la version la plus récente et la dernière archive de chaque app sont signalées. Les versions du NDK et les archives vont à la Corbeille.
+- **Barre des menus** : le nombre de mises à jour Homebrew disponibles s'affiche à côté de l'icône.
+- **Mises à jour** : les notes de version du bandeau et des Réglages suivent la langue de l'app (à partir de la mise à jour suivante).
 
 ### 1.4.0
 - **Éléments de démarrage** : marque **OK** un élément à vérifier une fois que tu l'as vérifié : il ne compte plus dans « à vérifier » (carte, point de la barre latérale, page de section). Il y revient si son plist change, et « Remettre à vérifier » annule.

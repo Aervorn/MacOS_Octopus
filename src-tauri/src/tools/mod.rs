@@ -13,6 +13,7 @@ pub mod ports;
 pub mod security;
 pub mod snapshots;
 pub mod ssh;
+pub mod toolchains;
 pub mod tweaks;
 pub mod virustotal;
 
