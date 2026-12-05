@@ -4,22 +4,18 @@
     <title>Octopus</title>
     <link>https://github.com/Aervorn/MacOS_Octopus</link>
     <item>
-      <title>Octopus 1.4.0</title>
-      <pubDate>Wed, 02 Dec 2026 11:36:03 +0000</pubDate>
-      <sparkle:version>11</sparkle:version>
-      <sparkle:shortVersionString>1.4.0</sparkle:shortVersionString>
+      <title>Octopus 1.5.0</title>
+      <pubDate>Sat, 05 Dec 2026 15:10:19 +0000</pubDate>
+      <sparkle:version>12</sparkle:version>
+      <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li><b>Startup items</b>: mark an item to check as <b>OK</b> once you have checked it: it no longer counts as to check (card, sidebar dot, section page). It comes back if its plist changes, and "Check again" undoes it.</li>
-<li><b>Menu bar</b>: a click on the icon lists the available Homebrew updates (five at most, with their versions), a double-click opens Octopus, a right-click keeps the full menu.</li>
-<li><b>Homebrew</b>: upgrades no longer stop on the <code>[y/n]</code> confirmation added in Homebrew 6.</li>
-<li><b>VirusTotal</b>: the analysis status is the one read from VirusTotal ("queued", "being scanned") instead of always "queued"; a report that is still empty (file just sent, by Octopus or another app) is read again until it is complete; "Waiting for its turn" for Octopus's own queue.</li>
-<li><b>Project artifacts</b>: explains why recent artifacts (less than 7 days old, such as a Rust project's <code>target/</code> you are building) stay unchecked in Mole.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li><b>Éléments de démarrage</b> : marque <b>OK</b> un élément à vérifier une fois que tu l'as vérifié : il ne compte plus dans « à vérifier » (carte, point de la barre latérale, page de section). Il y revient si son plist change, et « Remettre à vérifier » annule.</li>
-<li><b>Barre des menus</b> : un clic sur l'icône liste les mises à jour Homebrew disponibles (cinq au plus, avec leurs versions), un double-clic ouvre Octopus, un clic droit garde le menu complet.</li>
-<li><b>Homebrew</b> : les mises à jour ne s'arrêtent plus sur la confirmation <code>[y/n]</code> ajoutée par Homebrew 6.</li>
-<li><b>VirusTotal</b> : l'état de l'analyse est celui lu chez VirusTotal (« en file d'attente », « analyse en cours ») au lieu de toujours « en file d'attente » ; un rapport encore vide (fichier tout juste envoyé, par Octopus ou une autre app) est relu jusqu'à ce qu'il soit complet ; « En attente de son tour » pour la file d'Octopus.</li>
-<li><b>Artefacts de projets</b> : explique pourquoi les artefacts récents (moins de 7 jours, comme le <code>target/</code> d'un projet Rust que tu compiles) restent décochés dans Mole.</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.4.0/Octopus-1.4.0.dmg" type="application/octet-stream" sparkle:edSignature="p7HpEyqjnzKRClkZpwkcaG/p6038WhEcnWChZe5OEu2ulVKGTHhUUlwsj8BHB/N4L+ew6nvcAtrtlnPlOfeECw==" length="15125408" />
+      <description><![CDATA[<ul><li><b>Toolchains and SDKs</b> (new tool, Cleanup section): older Rust toolchains, Android NDK versions, Xcode archives and simulator runtimes, which Mole points out without removing. Each comes with its size and a button to show it in the Finder; the default toolchain, the newest version and the latest archive of each app are marked. NDK versions and archives go to the Trash.</li>
+<li><b>Menu bar</b>: the number of available Homebrew updates is shown next to the icon.</li>
+<li><b>Updates</b>: the release notes in the update banner and in Settings follow the app's language (from the next update on).</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li><b>Toolchains et SDK</b> (nouvel outil, section Nettoyage) : anciennes toolchains Rust, versions de l'Android NDK, archives Xcode et runtimes des simulateurs, que Mole signale sans les supprimer. Chacun avec sa taille et un bouton pour l'afficher dans le Finder ; la toolchain par défaut, la version la plus récente et la dernière archive de chaque app sont signalées. Les versions du NDK et les archives vont à la Corbeille.</li>
+<li><b>Barre des menus</b> : le nombre de mises à jour Homebrew disponibles s'affiche à côté de l'icône.</li>
+<li><b>Mises à jour</b> : les notes de version du bandeau et des Réglages suivent la langue de l'app (à partir de la mise à jour suivante).</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.5.0/Octopus-1.5.0.dmg" type="application/octet-stream" sparkle:edSignature="k+tZ3Zs4CqCU8e2CxpKBRCxGqcwZ/8HN9yuRkIWWUpGtX9iD7pPnS6ZrRiLhVDJZfzIWYTZriEpK7xmULPG0Ag==" length="15234266" />
     </item>
   </channel>
 </rss>
