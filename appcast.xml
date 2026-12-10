@@ -4,18 +4,22 @@
     <title>Octopus</title>
     <link>https://github.com/Aervorn/MacOS_Octopus</link>
     <item>
-      <title>Octopus 1.5.0</title>
-      <pubDate>Sat, 05 Dec 2026 15:10:19 +0000</pubDate>
-      <sparkle:version>12</sparkle:version>
-      <sparkle:shortVersionString>1.5.0</sparkle:shortVersionString>
+      <title>Octopus 1.5.1</title>
+      <pubDate>Thu, 10 Dec 2026 11:18:18 +0000</pubDate>
+      <sparkle:version>13</sparkle:version>
+      <sparkle:shortVersionString>1.5.1</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li><b>Toolchains and SDKs</b> (new tool, Cleanup section): older Rust toolchains, Android NDK versions, Xcode archives and simulator runtimes, which Mole points out without removing. Each comes with its size and a button to show it in the Finder; the default toolchain, the newest version and the latest archive of each app are marked. NDK versions and archives go to the Trash.</li>
-<li><b>Menu bar</b>: the number of available Homebrew updates is shown next to the icon.</li>
-<li><b>Updates</b>: the release notes in the update banner and in Settings follow the app's language (from the next update on).</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li><b>Toolchains et SDK</b> (nouvel outil, section Nettoyage) : anciennes toolchains Rust, versions de l'Android NDK, archives Xcode et runtimes des simulateurs, que Mole signale sans les supprimer. Chacun avec sa taille et un bouton pour l'afficher dans le Finder ; la toolchain par défaut, la version la plus récente et la dernière archive de chaque app sont signalées. Les versions du NDK et les archives vont à la Corbeille.</li>
-<li><b>Barre des menus</b> : le nombre de mises à jour Homebrew disponibles s'affiche à côté de l'icône.</li>
-<li><b>Mises à jour</b> : les notes de version du bandeau et des Réglages suivent la langue de l'app (à partir de la mise à jour suivante).</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.5.0/Octopus-1.5.0.dmg" type="application/octet-stream" sparkle:edSignature="k+tZ3Zs4CqCU8e2CxpKBRCxGqcwZ/8HN9yuRkIWWUpGtX9iD7pPnS6ZrRiLhVDJZfzIWYTZriEpK7xmULPG0Ag==" length="15234266" />
+      <description><![CDATA[<ul><li><b>Homebrew</b>: an app is no longer offered to Homebrew just because it shares its name with a cask from another publisher.</li>
+<li><b>Homebrew</b>: <b>Resync</b> now reinstalls the app (<code>brew reinstall</code>) instead of doing nothing.</li>
+<li><b>Homebrew</b>: an app left untouched since Homebrew installed it is no longer listed as “updated outside Homebrew”, even if its version number differs from the cask's (installers, for example). This also fixes Hermes Desktop staying in that list.</li>
+<li><b>Homebrew</b>: the buttons only count the selected packages still in the list.</li>
+<li><b>Homebrew</b>: the open page refreshes after each background check, in step with the number in the menu bar; if <code>brew</code> can't be read, an error is shown instead of “Everything is up to date”.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li><b>Homebrew</b> : une app n'est plus proposée à Homebrew seulement parce qu'elle porte le même nom qu'un cask d'un autre éditeur.</li>
+<li><b>Homebrew</b> : <b>Resynchroniser</b> réinstalle maintenant l'app (<code>brew reinstall</code>) au lieu de ne rien faire.</li>
+<li><b>Homebrew</b> : une app restée intacte depuis son installation par Homebrew n'est plus signalée comme « mise à jour sans Homebrew », même si son numéro de version diffère de celui du cask (installateurs, par exemple). Hermes Desktop ne reste plus dans cette liste.</li>
+<li><b>Homebrew</b> : les boutons ne comptent plus que les paquets sélectionnés encore présents dans la liste.</li>
+<li><b>Homebrew</b> : la page ouverte se relit après chaque vérification en arrière-plan, en accord avec le nombre de la barre des menus ; si <code>brew</code> ne peut pas être lu, une erreur s'affiche au lieu de « Tout est à jour ».</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.5.1/Octopus-1.5.1.dmg" type="application/octet-stream" sparkle:edSignature="MvOVCmEV5XvEnbXOJbX6ctweAhiytkoAT/+kqEZ//fCge4egF1wf5+5PTA7FAHPPiCuVV78vvTCLsywmhMWRAg==" length="15253288" />
     </item>
   </channel>
 </rss>
