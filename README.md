@@ -167,6 +167,13 @@ From a 0.x version (the Swift version), the update to 1.0 installs as usual, and
 
 ## 📝 Changelog
 
+### 1.5.1
+- **Homebrew**: an app is no longer offered to Homebrew just because it shares its name with a cask from another publisher.
+- **Homebrew**: **Resync** now reinstalls the app (`brew reinstall`) instead of doing nothing.
+- **Homebrew**: an app left untouched since Homebrew installed it is no longer listed as “updated outside Homebrew”, even if its version number differs from the cask's (installers, for example). This also fixes Hermes Desktop staying in that list.
+- **Homebrew**: the buttons only count the selected packages still in the list.
+- **Homebrew**: the open page refreshes after each background check, in step with the number in the menu bar; if `brew` can't be read, an error is shown instead of “Everything is up to date”.
+
 ### 1.5.0
 - **Toolchains and SDKs** (new tool, Cleanup section): older Rust toolchains, Android NDK versions, Xcode archives and simulator runtimes, which Mole points out without removing. Each comes with its size and a button to show it in the Finder; the default toolchain, the newest version and the latest archive of each app are marked. NDK versions and archives go to the Trash.
 - **Menu bar**: the number of available Homebrew updates is shown next to the icon.

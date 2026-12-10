@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
 import { ArrowUpCircle, Ban, CircleCheck, Info, Undo2, Package as PackageIcon, Pin, RefreshCw, Trash2, TriangleAlert, Wrench } from "lucide-react";
@@ -6,6 +6,7 @@ import { useTr } from "../../i18n";
 import { useApp } from "../../app/store";
 import { useSession } from "../../terminal/session";
 import { useSettings } from "../../lib/settings";
+import { useMonitor } from "../../lib/monitor";
 import { fileIcon, useIcons } from "../../lib/icons";
 import * as fmt from "../../lib/format";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
@@ -31,16 +32,23 @@ export function HomebrewView() {
   const [refreshKey, setRefreshKey] = useState(0);
   const excluded = useSettings((s) => s.brewExcluded);
 
+  /** Numéro de la dernière lecture : une plus ancienne qui finit après ne l'écrase pas */
+  const latest = useRef(0);
   const reload = useCallback(async () => {
+    const id = ++latest.current;
     setLoading(true);
     try {
-      setStatus(await invoke<Status>("brew_status"));
+      const next = await invoke<Status>("brew_status");
+      if (id === latest.current) setStatus(next);
     } catch (e) {
-      setError(String(e));
+      if (id === latest.current) setError(String(e));
     }
-    setLoading(false);
+    if (id === latest.current) setLoading(false);
   }, []);
-  useEffect(() => { reload(); }, [reload]);
+  // À l'ouverture, puis après chaque vérification en arrière-plan (celle qui alimente le nombre
+  // de la barre des menus) : la page restée ouverte ne garde pas une liste périmée
+  const monitorRun = useMonitor((s) => s.info?.lastRun.homebrew);
+  useEffect(() => { reload(); }, [reload, monitorRun]);
 
   const terminal = (title: string, request: BrewRequest) => start(title, selection, brewLaunch(request), () => { reload(); });
 
@@ -128,6 +136,10 @@ function UpdatesTab({ status, terminal, reload, setError, running, showInfo }: {
   const updatesItself = (o: Outdated) => o.kind === "cask" && pkg(o.id)?.autoUpdates === true;
   const visible = status.outdated.filter((o) => !excluded.includes(o.id));
   const hidden = status.outdated.filter((o) => excluded.includes(o.id));
+  // Une relecture retire de la sélection ce qui n'est plus dans la liste (mis à jour ou exclu)
+  useEffect(() => {
+    setSelected((s) => new Set([...s].filter((id) => status.outdated.some((o) => o.id === id) && !excluded.includes(id))));
+  }, [status, excluded]);
   const allItems = visible.filter((o) => !o.pinned && !updatesItself(o));
   const selfUpdating = visible.filter(updatesItself).length;
   const drift = (id: string): Drift | undefined => status.drifts.find((d) => d.id === id);
@@ -270,6 +282,10 @@ function InstalledTab({ status, terminal, running, showInfo }: { status: Status;
   const chosen = status.packages.filter((p) => selected.has(p.id));
   const single = chosen.length === 1 ? chosen[0] : null;
   const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  // Les paquets désinstallés sortent de la sélection
+  useEffect(() => {
+    setSelected((s) => new Set([...s].filter((id) => status.packages.some((p) => p.id === id))));
+  }, [status]);
 
   return (
     <div className="settings-group fill-column">
@@ -433,7 +449,7 @@ function CoherenceTab({ status, terminal, reload, setError, setMessage, running,
             <div key={d.id} className="coherence-row">
               {icon(d.appPath)}
               <div className="item-cell-text"><span className="name">{d.cask}</span><span className="muted small">{tr("Homebrew : {{0}} · sur le Mac : {{1}}", d.recorded, d.actual)}</span></div>
-              <button className="button small" disabled={running} title={tr("Retélécharge la dernière version avec Homebrew pour qu'il note la bonne version")} onClick={() => terminal(`brew upgrade --cask ${d.cask}`, { action: "upgradeCask", id: d.id })}>{tr("Resynchroniser")}</button>
+              <button className="button small" disabled={running} title={tr("Retélécharge la dernière version avec Homebrew pour qu'il note la bonne version")} onClick={() => terminal(`brew reinstall --cask ${d.cask}`, { action: "reinstallCask", id: d.id })}>{tr("Resynchroniser")}</button>
               <button className="button small" title={tr("Homebrew ne gère plus cette app. L'app elle-même n'est pas touchée.")} onClick={() => setForgetting(d)}>{tr("Oublier dans Homebrew…")}</button>
             </div>
           ))}</div>

@@ -18,7 +18,7 @@ export type Duplicate = { bundleId: string; name: string; copies: { path: string
 export type Coherence = { adoptable: Adoptable[]; duplicates: Duplicate[]; catalogMissing: boolean };
 
 export type BrewRequest = {
-  action: "install" | "upgrade" | "info" | "pin" | "uninstall" | "adopt" | "adoptMany" | "upgradeCask" | "repairUpgrade" | "cleanup" | "autoremove" | "doctor";
+  action: "install" | "upgrade" | "info" | "pin" | "uninstall" | "adopt" | "adoptMany" | "reinstallCask" | "repairUpgrade" | "cleanup" | "autoremove" | "doctor";
   ids?: string[]; id?: string; all?: boolean; zap?: boolean; force?: boolean; path?: string; leftover?: string;
 };
 export const brewLaunch = (request: BrewRequest) => launchCommand("brew_terminal", { request });

@@ -332,11 +332,32 @@ fn find_stuck(prefix: &str, packages: &[Package]) -> Vec<StuckCask> {
     stuck
 }
 
-fn compute_drifts(packages: &[Package], outdated: &[Outdated]) -> Vec<Drift> {
+/// Date à laquelle Homebrew a installé un cask : celle du dossier horodaté qu'il crée alors dans
+/// Caskroom/<cask>/.metadata/<version>/. Le « installed_time » de brew n'est pas utilisé : il
+/// peut être décalé du fuseau horaire (une heure de moins à Paris en hiver).
+fn cask_installed_at(prefix: &str, cask: &str, version: &str) -> Option<i64> {
+    use std::os::unix::fs::MetadataExt;
+    let metadata = format!("{prefix}/Caskroom/{cask}/.metadata/{version}");
+    std::fs::read_dir(metadata).ok()?.flatten()
+        .filter_map(|e| e.metadata().ok()).filter(|m| m.is_dir()).map(|m| m.mtime()).max()
+}
+
+/// Vrai si l'app n'a pas été remplacée depuis son installation par Homebrew. La date de changement
+/// d'état (ctime) d'Info.plist est celle de sa copie sur le disque, pas celle de sa compilation.
+/// Dix minutes de marge entre la copie et la fin de l'installation.
+fn untouched_since(app_path: &str, installed: Option<i64>) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let Some(installed) = installed else { return false };
+    std::fs::metadata(Path::new(app_path).join("Contents/Info.plist")).is_ok_and(|m| m.ctime() <= installed + 600)
+}
+
+fn compute_drifts(prefix: &str, packages: &[Package], outdated: &[Outdated]) -> Vec<Drift> {
     packages.iter().filter(|p| p.kind == Kind::Cask && p.version != "latest").filter_map(|p| {
         let path = p.app_path.clone()?;
         let bundle = AppBundle::read(&path)?;
-        if bundle.matches(&p.version) { return None; }
+        // Certains casks installent une app dont le numéro n'est pas le leur (installateur…) :
+        // si personne n'y a touché depuis, Homebrew n'est pas en retard
+        if bundle.matches(&p.version) || untouched_since(&path, cask_installed_at(prefix, &p.name, &p.version)) { return None; }
         let latest = outdated.iter().find(|o| o.id == p.id).map(|o| o.available.clone());
         Some(Drift {
             id: p.id.clone(), cask: p.name.clone(), app_path: path, recorded: p.version.clone(), actual: bundle.display_version(),
@@ -345,22 +366,27 @@ fn compute_drifts(packages: &[Package], outdated: &[Outdated]) -> Vec<Drift> {
     }).collect()
 }
 
-pub fn status() -> Status {
-    let Some(brew) = locate() else { return Status::default() };
+pub fn status() -> Result<Status, String> {
+    let Some(brew) = locate() else { return Ok(Status::default()) };
     let (b1, b2, b3) = (brew.clone(), brew.clone(), brew.clone());
     let info = std::thread::spawn(move || run(&b1, &["info", "--json=v2", "--installed"]).ok());
     let outdated = std::thread::spawn(move || run(&b2, &["outdated", "--json=v2"]).ok());
     let services = std::thread::spawn(move || run(&b3, &["services", "list", "--json"]).ok());
     let parse = |h: std::thread::JoinHandle<Option<process::Output>>| h.join().ok().flatten().and_then(|o| json_in(&o.stdout));
-    let packages = parse(info).map(|j| parse_packages(&j)).unwrap_or_default();
-    let outdated = parse(outdated).map(|j| parse_outdated(&j)).unwrap_or_default();
+    // Paquets et mises à jour sont indispensables : sinon la page afficherait « Tout est à jour »
+    let require = |h: std::thread::JoinHandle<Option<process::Output>>, name: &str| {
+        let out = h.join().ok().flatten().ok_or_else(|| format!("{name} : brew n'a pas pu être lancé."))?;
+        json_in(&out.stdout).ok_or_else(|| format!("{name} : {}", out.combined.trim().lines().last().unwrap_or("réponse illisible")))
+    };
+    let packages = parse_packages(&require(info, "brew info")?);
+    let outdated = parse_outdated(&require(outdated, "brew outdated")?);
     let services = parse(services).map(|j| parse_services(&j)).unwrap_or_default();
     let prefix = prefix_of(&brew);
-    Status {
+    Ok(Status {
         stuck: find_stuck(&prefix, &packages),
-        drifts: compute_drifts(&packages, &outdated),
+        drifts: compute_drifts(&prefix, &packages, &outdated),
         brew_path: Some(brew), prefix: Some(prefix), packages, outdated, services,
-    }
+    })
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -437,18 +463,69 @@ fn jws_payload(path: &Path) -> Option<Value> {
     serde_json::from_str(root.get("payload")?.as_str()?).ok()
 }
 
-/// Nom de l'app (« Firefox.app ») → casks qui l'installent (jeton, version).
+/// Cask du catalogue qui installe une app donnée.
+#[derive(Debug, Clone)]
+pub struct CaskEntry {
+    pub token: String,
+    pub version: String,
+    /// Identifiants cités par le cask (uninstall, zap) : « org.herf.flux »…
+    pub ids: Vec<String>,
+}
+
+/// Identifiants au format DNS inversé trouvés dans les artefacts d'un cask, quelle que soit leur
+/// forme (valeur de « quit », nom de fichier dans un chemin de « zap »…). Ceux d'Apple sont ignorés.
+fn collect_ids(value: &Value, out: &mut Vec<String>) {
+    match value {
+        Value::String(text) => {
+            for part in text.split('/') {
+                let lower = part.to_lowercase();
+                let mut pieces: Vec<&str> = lower.split('.').collect();
+                // Préfixes de conteneurs partagés : « group.… » ou identifiant d'équipe (10 caractères)
+                if pieces.len() > 3 && (pieces[0] == "group" || (pieces[0].len() == 10 && pieces[0].chars().any(|c| c.is_ascii_digit()))) {
+                    pieces.remove(0);
+                }
+                let reverse_dns = pieces.len() >= 3
+                    && ["com", "org", "net", "io", "app", "dev", "me", "co", "de", "fr", "uk", "ru", "ch", "se", "jp", "cn", "ai", "sh", "xyz", "eu", "info"].contains(&pieces[0]);
+                if reverse_dns && pieces[1] != "apple" { out.push(pieces.join(".")); }
+            }
+        }
+        Value::Array(items) => items.iter().for_each(|v| collect_ids(v, out)),
+        Value::Object(map) => map.values().for_each(|v| collect_ids(v, out)),
+        _ => {}
+    }
+}
+
+/// Éditeur d'un identifiant : « org.herf », ou « io.github.pseudo » pour les hébergeurs de code.
+fn vendor(id: &str) -> String {
+    let parts: Vec<&str> = id.split('.').collect();
+    let len = if parts.len() > 2 && ["github", "gitlab"].contains(&parts[1]) { 3 } else { 2 };
+    parts.into_iter().take(len).collect::<Vec<_>>().join(".")
+}
+
+/// Faux si le cask cite des identifiants et qu'aucun n'est du même éditeur que l'app : deux apps
+/// différentes portent le même nom (« Flux.app » : f.lux, ou une autre app Flux).
+pub fn same_publisher(bundle_id: Option<&str>, cask_ids: &[String]) -> bool {
+    let Some(id) = bundle_id else { return true };
+    let own = vendor(&id.to_lowercase());
+    cask_ids.is_empty() || cask_ids.iter().any(|c| vendor(c) == own)
+}
+
+/// Nom de l'app (« Firefox.app ») → casks qui l'installent.
 ///
 /// Deux formats selon la version de Homebrew : api/internal/packages.<système>.jws.json (casks
 /// rangés par nom, apps dans « raw_artifacts ») ou api/cask.jws.json (liste, apps dans « artifacts »).
-pub fn load_catalog(cache_dir: &Path) -> Option<HashMap<String, Vec<(String, String)>>> {
+pub fn load_catalog(cache_dir: &Path) -> Option<HashMap<String, Vec<CaskEntry>>> {
     let api = cache_dir.join("api");
-    let mut catalog: HashMap<String, Vec<(String, String)>> = HashMap::new();
+    let mut catalog: HashMap<String, Vec<CaskEntry>> = HashMap::new();
     let mut add = |token: &str, cask: &Value, apps: Vec<String>| {
         let version = s(cask, "version").unwrap_or_else(|| "?".into());
+        let mut ids = Vec::new();
+        for key in ["raw_artifacts", "artifacts"] {
+            if let Some(artifacts) = cask.get(key) { collect_ids(artifacts, &mut ids); }
+        }
         for app in apps {
             let file = Path::new(&app).file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or(app);
-            catalog.entry(file).or_default().push((token.to_string(), version.clone()));
+            catalog.entry(file).or_default().push(CaskEntry { token: token.to_string(), version: version.clone(), ids: ids.clone() });
         }
     };
     let latest = std::fs::read_dir(api.join("internal")).into_iter().flatten().flatten()
@@ -510,11 +587,14 @@ pub fn coherence(packages: &[Package]) -> Coherence {
         let name = app.name();
         if managed_names.contains(&name) || managed_paths.contains_key(&app.path) || app.from_app_store
             || app.bundle_id.as_deref().unwrap_or("").starts_with("com.apple.") { return None; }
-        let entries = catalog.get(&name).filter(|e| !e.is_empty())?;
+        // Un cask d'un autre éditeur est écarté, sauf si la version est exactement la sienne
+        let entries: Vec<&CaskEntry> = catalog.get(&name)?.iter()
+            .filter(|e| app.matches(&e.version) || same_publisher(app.bundle_id.as_deref(), &e.ids)).collect();
         // Plusieurs casks pour la même app (firefox, firefox@beta…) : celui dont la version
         // correspond, sinon la variante principale (sans « @ »)
-        let (token, version) = entries.iter().find(|(_, v)| app.matches(v))
-            .or_else(|| entries.iter().find(|(t, _)| !t.contains('@'))).unwrap_or(&entries[0]).clone();
+        let entry = entries.iter().find(|e| app.matches(&e.version))
+            .or_else(|| entries.iter().find(|e| !e.token.contains('@'))).or_else(|| entries.first())?;
+        let (token, version) = (entry.token.clone(), entry.version.clone());
         let matches = app.matches(&version);
         // Plus récente que le cask (bêta…) : la remplacer reviendrait à revenir en arrière
         if !matches && is_newer(&app.display_version(), &version) { return None; }
@@ -704,6 +784,17 @@ mod tests {
         let d = parse_details(&json, &p, "/nonexistent");
         assert_eq!((d.latest.as_deref(), d.installed.clone(), d.dependencies.len(), d.pinned), (Some("1.25.0"), vec!["1.24.5".to_string()], 2, true));
         assert_eq!((d.license.as_deref(), d.caveats, d.deprecated), (Some("GPL-3.0-or-later"), None, None));
+    }
+
+    #[test]
+    fn publishers() {
+        let mut ids = Vec::new();
+        collect_ids(&json_in(r#"[[":uninstall",[],{":quit":"org.herf.Flux"}],{"zap":[{"trash":["~/Library/Application Support/com.apple.sharedfilelist/x.sfl*","~/Library/Preferences/org.herf.Flux.plist","~/Library/Containers/com.justgetflux.flux"]}]}]"#).unwrap(), &mut ids);
+        assert_eq!(ids, ["org.herf.flux", "org.herf.flux.plist", "com.justgetflux.flux"]);
+        assert!(same_publisher(Some("org.herf.Flux"), &ids));
+        assert!(!same_publisher(Some("io.github.aervorn.flux"), &ids));
+        assert!(same_publisher(Some("io.github.aervorn.flux"), &[]));
+        assert!(!same_publisher(Some("io.github.aervorn.flux"), &["io.github.autre.flux".to_string()]));
     }
 
     #[test]

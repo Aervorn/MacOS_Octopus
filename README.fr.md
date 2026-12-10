@@ -167,6 +167,13 @@ Depuis une version 0.x (version Swift), la mise à jour vers la 1.0 s'installe c
 
 ## 📝 Historique des versions
 
+### 1.5.1
+- **Homebrew** : une app n'est plus proposée à Homebrew seulement parce qu'elle porte le même nom qu'un cask d'un autre éditeur.
+- **Homebrew** : **Resynchroniser** réinstalle maintenant l'app (`brew reinstall`) au lieu de ne rien faire.
+- **Homebrew** : une app restée intacte depuis son installation par Homebrew n'est plus signalée comme « mise à jour sans Homebrew », même si son numéro de version diffère de celui du cask (installateurs, par exemple). Hermes Desktop ne reste plus dans cette liste.
+- **Homebrew** : les boutons ne comptent plus que les paquets sélectionnés encore présents dans la liste.
+- **Homebrew** : la page ouverte se relit après chaque vérification en arrière-plan, en accord avec le nombre de la barre des menus ; si `brew` ne peut pas être lu, une erreur s'affiche au lieu de « Tout est à jour ».
+
 ### 1.5.0
 - **Toolchains et SDK** (nouvel outil, section Nettoyage) : anciennes toolchains Rust, versions de l'Android NDK, archives Xcode et runtimes des simulateurs, que Mole signale sans les supprimer. Chacun avec sa taille et un bouton pour l'afficher dans le Finder ; la toolchain par défaut, la version la plus récente et la dernière archive de chaque app sont signalées. Les versions du NDK et les archives vont à la Corbeille.
 - **Barre des menus** : le nombre de mises à jour Homebrew disponibles s'affiche à côté de l'icône.

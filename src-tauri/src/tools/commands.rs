@@ -482,7 +482,7 @@ fn brew_snapshot(cache: &State<'_, homebrew::BrewCache>) -> Result<homebrew::Cac
 
 #[tauri::command]
 pub async fn brew_status(app: AppHandle, cache: State<'_, homebrew::BrewCache>) -> Result<homebrew::Status, String> {
-    let status = blocking(|| Ok(homebrew::status())).await?;
+    let status = blocking(homebrew::status).await?;
     cache.0.lock().map_err(|e| e.to_string())?.status = status.clone();
     // Le menu de la barre des menus suit ce que la page vient de lire
     if status.brew_path.is_some() {
@@ -623,10 +623,11 @@ fn brew_terminal_line(cache: homebrew::Cache, r: BrewTerminal) -> Result<String,
             }
             parts.join("; ")
         }
-        "upgradeCask" => {
+        "reinstallCask" => {
             let p = package(&r.id)?;
             if p.kind != Kind::Cask { return Err("Cask inconnu.".into()); }
-            command(&brew, &["upgrade", "--cask", &p.name])
+            // « reinstall » et non « upgrade », qui ne fait rien si la version notée est la dernière
+            command(&brew, &["reinstall", "--cask", &p.name])
         }
         "repairUpgrade" => {
             // La copie bloquante part à la Corbeille, puis la mise à jour est relancée
