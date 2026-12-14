@@ -4,22 +4,24 @@
     <title>Octopus</title>
     <link>https://github.com/Aervorn/MacOS_Octopus</link>
     <item>
-      <title>Octopus 1.5.1</title>
-      <pubDate>Thu, 10 Dec 2026 11:18:18 +0000</pubDate>
-      <sparkle:version>13</sparkle:version>
-      <sparkle:shortVersionString>1.5.1</sparkle:shortVersionString>
+      <title>Octopus 1.6.0</title>
+      <pubDate>Mon, 14 Dec 2026 17:18:53 +0000</pubDate>
+      <sparkle:version>14</sparkle:version>
+      <sparkle:shortVersionString>1.6.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[<ul><li><b>Homebrew</b>: an app is no longer offered to Homebrew just because it shares its name with a cask from another publisher.</li>
-<li><b>Homebrew</b>: <b>Resync</b> now reinstalls the app (<code>brew reinstall</code>) instead of doing nothing.</li>
-<li><b>Homebrew</b>: an app left untouched since Homebrew installed it is no longer listed as “updated outside Homebrew”, even if its version number differs from the cask's (installers, for example). This also fixes Hermes Desktop staying in that list.</li>
-<li><b>Homebrew</b>: the buttons only count the selected packages still in the list.</li>
-<li><b>Homebrew</b>: the open page refreshes after each background check, in step with the number in the menu bar; if <code>brew</code> can't be read, an error is shown instead of “Everything is up to date”.</li></ul>]]></description>
-      <description xml:lang="fr"><![CDATA[<ul><li><b>Homebrew</b> : une app n'est plus proposée à Homebrew seulement parce qu'elle porte le même nom qu'un cask d'un autre éditeur.</li>
-<li><b>Homebrew</b> : <b>Resynchroniser</b> réinstalle maintenant l'app (<code>brew reinstall</code>) au lieu de ne rien faire.</li>
-<li><b>Homebrew</b> : une app restée intacte depuis son installation par Homebrew n'est plus signalée comme « mise à jour sans Homebrew », même si son numéro de version diffère de celui du cask (installateurs, par exemple). Hermes Desktop ne reste plus dans cette liste.</li>
-<li><b>Homebrew</b> : les boutons ne comptent plus que les paquets sélectionnés encore présents dans la liste.</li>
-<li><b>Homebrew</b> : la page ouverte se relit après chaque vérification en arrière-plan, en accord avec le nombre de la barre des menus ; si <code>brew</code> ne peut pas être lu, une erreur s'affiche au lieu de « Tout est à jour ».</li></ul>]]></description>
-      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.5.1/Octopus-1.5.1.dmg" type="application/octet-stream" sparkle:edSignature="MvOVCmEV5XvEnbXOJbX6ctweAhiytkoAT/+kqEZ//fCge4egF1wf5+5PTA7FAHPPiCuVV78vvTCLsywmhMWRAg==" length="15253288" />
+      <description><![CDATA[<ul><li><b>Disk explorer</b>: the last five folders scanned are listed on the start screen, to scan them again in one click or remove them from the list.</li>
+<li><b>Hidden settings</b>: the Dock's appearance delay has a free input field, beyond the slider's 2 s (1000 s with DockDoor Pro, for example).</li>
+<li><b>Settings</b>: the page uses two columns when the window is wide enough.</li>
+<li><b>Homebrew</b>: the excluded packages list scrolls on its own beyond two rows, and its cards show the package name (description on hover).</li>
+<li><b>Homebrew</b>: when every update is for an app that updates itself, the page explains how to force them.</li>
+<li><b>Homebrew</b>: <b>Update selection</b> leaves pinned packages out.</li></ul>]]></description>
+      <description xml:lang="fr"><![CDATA[<ul><li><b>Explorer le disque</b> : les cinq derniers dossiers analysés sont proposés sur l'écran de départ, pour les relancer en un clic ou les retirer de la liste.</li>
+<li><b>Réglages cachés</b> : le délai d'apparition du Dock a un champ de saisie libre, au-delà des 2 s du curseur (1000 s, par exemple, avec DockDoor Pro).</li>
+<li><b>Réglages</b> : la page s'affiche sur deux colonnes quand la fenêtre est assez large.</li>
+<li><b>Homebrew</b> : la liste des paquets exclus défile seule au-delà de deux rangées, et ses cartes affichent le nom du paquet (la description au survol).</li>
+<li><b>Homebrew</b> : quand toutes les mises à jour concernent des apps qui se mettent à jour seules, la page explique comment les forcer.</li>
+<li><b>Homebrew</b> : <b>Mettre à jour la sélection</b> laisse de côté les paquets épinglés.</li></ul>]]></description>
+      <enclosure url="https://github.com/Aervorn/MacOS_Octopus/releases/download/v1.6.0/Octopus-1.6.0.dmg" type="application/octet-stream" sparkle:edSignature="0PgTXt+CHlaX8LBDrJ78l/1WiE/5NBC8MvyDYB8aWgt3OTjnTC0OZ2ZLhhqjbiwJmFRIJcI0SyCcrAo2++n3DQ==" length="15251617" />
     </item>
   </channel>
 </rss>
