@@ -71,12 +71,12 @@ Le score de santé du Mac et ses anneaux (processeur, mémoire, sécurité, disq
 - **Alléger les apps universelles** (Mole, Apple Silicon) : retire le code Intel.
 - **Apps par défaut** : quelle app ouvre quel type de fichier ou de lien, et la changer, pour un type ou plusieurs d'un coup. Des extensions peuvent être ajoutées à la liste.
 - **Éléments de démarrage** : LaunchAgents et LaunchDaemons installés par des apps, avec leur signature et leur état ; filtres en un clic (en cours, désactivés, à vérifier), élément vérifié marqué OK pour qu'il ne compte plus dans « à vérifier » (il y revient si son plist change), activation, désactivation et mise à la Corbeille de plusieurs éléments à la fois, affichage du plist. Onglet **Ouverture de session** : les apps ouvertes à l'ouverture de session, celles dont l'app est introuvable signalées, et retrait de la liste en quelques clics.
-- **Homebrew** : paquets à mettre à jour et mise à jour en un clic, formules et casks installés (avec l'icône de l'app de chaque cask), services, nettoyage et `autoremove`. Chaque paquet a sa fiche : versions, dépendances, paquets qui l'utilisent, taille sur le disque et remarques de Homebrew. Octopus détecte et répare aussi un cask bloqué sur « already an App at… ». Un paquet peut être exclu des mises à jour et réintégré à tout moment ; les apps qui se mettent à jour seules sont signalées et laissées de côté par « Tout mettre à jour ». La désinstallation peut aussi effacer les données de l'app (`--zap`), prévient avant de retirer une formule dont d'autres paquets ont besoin, et lance `autoremove` ensuite. Un onglet **Cohérence** repère les apps mises à jour sans Homebrew (pour les resynchroniser, ou les faire oublier à Homebrew sans toucher à l'app), les apps installées à la main qu'un cask pourrait gérer (à lui confier une par une ou par lots), et les apps en double. Les mises à jour ne s'arrêtent jamais sur la confirmation `[y/n]` de Homebrew.
+- **Homebrew** : paquets à mettre à jour et mise à jour en un clic, formules et casks installés (avec l'icône de l'app de chaque cask), services, nettoyage et `autoremove`. Chaque paquet a sa fiche : versions, dépendances, paquets qui l'utilisent, taille sur le disque et remarques de Homebrew. Octopus détecte et répare aussi un cask bloqué sur « already an App at… ». Un paquet peut être exclu des mises à jour et réintégré à tout moment ; les apps qui se mettent à jour seules sont signalées et laissées de côté par « Tout mettre à jour » (coche-les pour forcer leur mise à jour). La désinstallation peut aussi effacer les données de l'app (`--zap`), prévient avant de retirer une formule dont d'autres paquets ont besoin, et lance `autoremove` ensuite. Un onglet **Cohérence** repère les apps mises à jour sans Homebrew (pour les resynchroniser, ou les faire oublier à Homebrew sans toucher à l'app), les apps installées à la main qu'un cask pourrait gérer (à lui confier une par une ou par lots), et les apps en double. Les mises à jour ne s'arrêtent jamais sur la confirmation `[y/n]` de Homebrew.
 
 ### 📊 Système (Mole)
 
 - **État du système** : CPU, mémoire, disques, réseau, batterie et processus les plus gourmands, en direct et en graphiques, avec des raccourcis vers les outils liés.
-- **Explorer le disque** : une analyse native et rapide du Mac ou d'un dossier, en anneaux ou en rectangles, où l'on descend d'un clic ; avec les plus gros fichiers, les fichiers anciens et volumineux, les artefacts de développement, et la mise à la Corbeille.
+- **Explorer le disque** : une analyse native et rapide du Mac ou d'un dossier, en anneaux ou en rectangles, où l'on descend d'un clic ; avec les plus gros fichiers, les fichiers anciens et volumineux, les artefacts de développement, et la mise à la Corbeille. Les cinq derniers dossiers analysés se relancent en un clic.
 - **Optimiser** : rafraîchit les caches et services système, et lance les tâches d'entretien sans risque.
 - **Historique** : les opérations et suppressions récentes de Mole.
 
@@ -91,7 +91,7 @@ Le score de santé du Mac et ses anneaux (processeur, mémoire, sécurité, disq
 - **Clés SSH** : tes clés et celles de l'agent (1Password compris), les hôtes de `~/.ssh/config` avec un éditeur en formulaire (options héritées, vérification des adresses), les hôtes connus, le test de connexion, et l'envoi d'une clé publique vers un hôte.
 - **Ports réseau** : quel processus écoute sur quel port, avec son icône et sa ligne de commande ; processus root compris, avec Touch ID.
 - **Réseau** : adresses, routeur, DNS et IP publique ; le Wi-Fi (signal, bande, canal, norme, débit de la liaison) ; le débit en direct de chaque interface ; un test de débit (outil `networkQuality` de macOS) ; les appareils du réseau local, avec leurs noms, leurs services Bonjour (imprimante, AirPlay, Home Assistant…) et leur fabricant ; le diagnostic (ping, traceroute, résolution DNS, vidage du cache DNS) et l'éditeur du fichier `hosts`.
-- **Réglages cachés** : options du Finder, des captures d'écran, du Dock et de maintenance, d'habitude accessibles seulement avec `defaults write`.
+- **Réglages cachés** : options du Finder, des captures d'écran, du Dock et de maintenance, d'habitude accessibles seulement avec `defaults write`. Le délai d'apparition du Dock se saisit aussi librement, par exemple 1000 s quand une autre app le remplace.
 
 ### ⚙️ Mole lui-même
 
@@ -166,6 +166,14 @@ Octopus vérifie au lancement, puis une fois par jour, si une nouvelle version e
 Depuis une version 0.x (version Swift), la mise à jour vers la 1.0 s'installe comme d'habitude, et tes préférences (thème, langue, exclusions Homebrew) sont reprises.
 
 ## 📝 Historique des versions
+
+### 1.6.0
+- **Explorer le disque** : les cinq derniers dossiers analysés sont proposés sur l'écran de départ, pour les relancer en un clic ou les retirer de la liste.
+- **Réglages cachés** : le délai d'apparition du Dock a un champ de saisie libre, au-delà des 2 s du curseur (1000 s, par exemple, avec DockDoor Pro).
+- **Réglages** : la page s'affiche sur deux colonnes quand la fenêtre est assez large.
+- **Homebrew** : la liste des paquets exclus défile seule au-delà de deux rangées, et ses cartes affichent le nom du paquet (la description au survol).
+- **Homebrew** : quand toutes les mises à jour concernent des apps qui se mettent à jour seules, la page explique comment les forcer.
+- **Homebrew** : **Mettre à jour la sélection** laisse de côté les paquets épinglés.
 
 ### 1.5.1
 - **Homebrew** : une app n'est plus proposée à Homebrew seulement parce qu'elle porte le même nom qu'un cask d'un autre éditeur.

@@ -115,6 +115,12 @@ export const useApp = create<AppState>((set, get) => ({
   },
 }));
 
+// Une commande terminée a pu mettre Mole à jour (brew upgrade, mo update…) : la barre latérale relit sa version.
+// L'abonnement est ici pour que le terminal n'ait pas à importer ce fichier (import circulaire).
+useSession.subscribe((s, previous) => {
+  if (s.exit && s.exit !== previous.exit) useApp.getState().refreshMole();
+});
+
 /** Commandes visibles sur ce Mac (slim est réservé à Apple Silicon, « Désinstaller Mole » est dans les Réglages). */
 export function visibleCommands(manifest: CommandManifest, info: AppInfo | null) {
   return manifest.commands.filter((c) => !c.hidden && (!c.requiresAppleSilicon || info?.arch !== "x86_64"));

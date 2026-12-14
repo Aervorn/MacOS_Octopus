@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
+import { homeDir } from "@tauri-apps/api/path";
 import { open } from "@tauri-apps/plugin-dialog";
 import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { ChevronLeft, FolderOpen, HardDrive, House, Lock, RefreshCw } from "lucide-react";
+import { ChevronLeft, FolderOpen, HardDrive, House, Lock, RefreshCw, X } from "lucide-react";
 import { useTr } from "../../i18n";
 import { useApp } from "../../app/store";
+import { useSettings } from "../../lib/settings";
 import * as fmt from "../../lib/format";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { ErrorBanner } from "../../ui/Card";
@@ -20,6 +22,9 @@ type Crumb = { id: string; name: string };
 export function DiskView() {
   const { tr } = useTr();
   const select = useApp((s) => s.select);
+  const recentScans = useSettings((s) => s.recentScans);
+  const addRecentScan = useSettings((s) => s.addRecentScan);
+  const removeRecentScan = useSettings((s) => s.removeRecentScan);
   const [scan, setScan] = useState<ScanSummary | null>(null);
   const [progress, setProgress] = useState<ScanProgress | null>(null);
   const [scanning, setScanning] = useState<string | null>(null);
@@ -55,6 +60,9 @@ export function DiskView() {
       setScan(summary);
       setTrail([{ id: "", name: summary.rootPath === "/" ? tr("Tout le Mac") : summary.rootPath.split("/").pop() || summary.rootPath }]);
       await load(summary.id, "");
+      // Le dossier personnel et le Mac entier ont déjà leur bouton
+      const home = (await homeDir()).replace(/\/$/, "");
+      if (summary.rootPath !== "/" && summary.rootPath !== home) addRecentScan(summary.rootPath);
     } catch (e) {
       setError(String(e));
     }
@@ -113,6 +121,23 @@ export function DiskView() {
               <button className="button" onClick={chooseFolder}><FolderOpen size={15} aria-hidden="true" />{tr("Choisir un dossier…")}</button>
               <button className="button" onClick={() => start("/")}><HardDrive size={15} aria-hidden="true" />{tr("Tout le Mac")}</button>
             </div>
+            {recentScans.length > 0 && (
+              <div className="recent-scans">
+                <span className="muted small">{tr("Dossiers récents")}</span>
+                <ul>
+                  {recentScans.map((path) => (
+                    <li key={path}>
+                      <button className="button recent-scan" onClick={() => start(path)} title={path}>
+                        <FolderOpen size={15} aria-hidden="true" />
+                        <strong>{path.split("/").pop() || path}</strong>
+                        <span className="muted small mono">{parentOf(path)}</span>
+                      </button>
+                      <button className="icon-button bordered" onClick={() => removeRecentScan(path)} title={tr("Retirer de la liste")} aria-label={tr("Retirer de la liste")}><X size={14} aria-hidden="true" /></button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </div>

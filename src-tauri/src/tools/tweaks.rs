@@ -12,7 +12,9 @@ pub enum Kind {
     /// Case à cocher. `inverted` : la case cochée écrit `false` (« Ne pas… »).
     Toggle { default: bool, inverted: bool },
     Choice { options: Vec<(String, String)>, default: String },
-    Number { default: f64, min: f64, max: f64, step: f64, unit: String },
+    Number { default: f64, min: f64, max: f64, step: f64, unit: String,
+             /// Maximum du champ de saisie libre, au-delà de la plage du curseur.
+             input_max: Option<f64> },
     Folder { default: String },
 }
 
@@ -41,7 +43,9 @@ pub struct Group {
 
 fn toggle(default: bool) -> Kind { Kind::Toggle { default, inverted: false } }
 fn inverted(default: bool) -> Kind { Kind::Toggle { default, inverted: true } }
-fn seconds(default: f64) -> Kind { Kind::Number { default, min: 0.0, max: 2.0, step: 0.1, unit: "s".into() } }
+fn seconds(default: f64) -> Kind { Kind::Number { default, min: 0.0, max: 2.0, step: 0.1, unit: "s".into(), input_max: None } }
+/// Délai du Dock : saisie libre, car les apps qui le remplacent (DockDoor Pro) le règlent sur 1000 s.
+fn dock_delay() -> Kind { Kind::Number { default: 0.5, min: 0.0, max: 2.0, step: 0.1, unit: "s".into(), input_max: Some(100_000.0) } }
 
 fn tw(id: &'static str, title: &'static str, detail: Option<&'static str>, domain: &'static str, key: &'static str,
       kind: Kind, relaunch: Option<&'static str>) -> Tweak {
@@ -76,7 +80,7 @@ pub fn catalog() -> Vec<Group> {
             tw("shotdate", "Date et heure dans le nom du fichier", None, "com.apple.screencapture", "include-date", toggle(true), UI),
         ]},
         Group { id: "dock", title: "Dock", symbol: "dock.rectangle", tweaks: vec![
-            tw("dockdelay", "Délai avant l'apparition (masquage auto)", Some("0 : le Dock apparaît dès que la souris touche le bord."), "com.apple.dock", "autohide-delay", seconds(0.5), D),
+            tw("dockdelay", "Délai avant l'apparition (masquage auto)", Some("0 : le Dock apparaît dès que la souris touche le bord."), "com.apple.dock", "autohide-delay", dock_delay(), D),
             tw("dockanim", "Durée de l'animation (masquage auto)", None, "com.apple.dock", "autohide-time-modifier", seconds(0.5), D),
             tw("dockrecents", "Afficher les apps récentes", None, "com.apple.dock", "show-recents", toggle(true), D),
             tw("dockstatic", "N'afficher que les apps ouvertes", None, "com.apple.dock", "static-only", toggle(false), D),
@@ -136,7 +140,7 @@ pub fn values() -> HashMap<String, Value> {
 pub fn write_arguments(tweak: &Tweak, value: &Value) -> Result<Vec<String>, String> {
     let typed = match (&tweak.kind, value) {
         (Kind::Toggle { inverted, .. }, Value::Bool(b)) => vec!["-bool".into(), (b != inverted).to_string()],
-        (Kind::Number { min, max, .. }, Value::Number(n)) if n.is_finite() && n >= min && n <= max => vec!["-float".into(), n.to_string()],
+        (Kind::Number { min, max, input_max, .. }, Value::Number(n)) if n >= min && *n <= input_max.unwrap_or(*max) => vec!["-float".into(), n.to_string()],
         (Kind::Choice { options, .. }, Value::Text(s)) if options.iter().any(|(_, v)| v == s) => vec!["-string".into(), s.clone()],
         (Kind::Folder { .. }, Value::Text(s)) if s.starts_with('/') && std::path::Path::new(s).is_dir() => vec!["-string".into(), s.clone()],
         _ => return Err("Valeur invalide pour ce réglage.".into()),
@@ -207,8 +211,11 @@ mod tests {
         assert_eq!(shown(&shadow, Some(&plist::Value::Boolean(true))), Value::Bool(false));
         assert_eq!(shown(&shadow, None), Value::Bool(true));
         let delay = find("dockdelay").unwrap();
-        assert!(write_arguments(&delay, &Value::Number(5.0)).is_err());
+        assert!(write_arguments(&delay, &Value::Number(200_000.0)).is_err());
         assert!(write_arguments(&delay, &Value::Number(0.0)).is_ok());
+        assert!(write_arguments(&delay, &Value::Number(1000.0)).is_ok());
+        assert!(write_arguments(&delay, &Value::Number(-1.0)).is_err());
+        assert!(write_arguments(&find("dockanim").unwrap(), &Value::Number(1000.0)).is_err());
         let format = find("shotformat").unwrap();
         assert!(write_arguments(&format, &Value::Text("gif; rm -rf".into())).is_err());
         assert!(write_arguments(&find("shotlocation").unwrap(), &Value::Text("relative".into())).is_err());

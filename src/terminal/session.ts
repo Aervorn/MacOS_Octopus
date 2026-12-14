@@ -61,8 +61,6 @@ export const useSession = create<SessionState>((set, get) => ({
       } else {
         set({ running: false, exit: message.data });
         onEnd?.();
-        // Une commande a pu mettre Mole à jour (brew upgrade, mo update…) : la barre latérale relit sa version
-        import("../app/store").then((m) => m.useApp.getState().refreshMole()).catch(() => {});
       }
     };
 

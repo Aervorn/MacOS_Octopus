@@ -71,12 +71,12 @@ Your Mac's health score and its rings (CPU, memory, security, disk, battery), th
 - **Slim universal apps** (Mole, Apple Silicon): removes the Intel code.
 - **Default apps**: which app opens which file type or link, and changing it, for one type or several at once. Extensions can be added to the list.
 - **Startup items**: LaunchAgents and LaunchDaemons installed by apps, with their signature and state; one-click filters (running, disabled, to check), marking a checked item OK so it no longer counts as to check (it comes back if its plist changes), enabling, disabling and moving several items to the Trash at once, and showing the plist. **Login items** tab: apps that open at login, with those whose app can't be found flagged, and removal from the list in a few clicks.
-- **Homebrew**: outdated packages and one-click upgrades, installed formulae and casks (with each cask's app icon), services, cleanup and `autoremove`. Every package has its own sheet: versions, dependencies, packages that use it, size on disk and Homebrew's caveats. Octopus also detects and repairs a cask stuck on “already an App at…”. A package can be excluded from updates and brought back at any time; apps that update themselves are flagged and left out of “Update all”. Uninstalling can also erase the app's data (`--zap`), warns before removing a formula other packages need, and runs `autoremove` afterwards. A **Consistency** tab finds apps updated outside Homebrew (to resync them, or to make Homebrew forget them without touching the app), manually installed apps a cask could manage (to hand over one by one or in batches), and duplicate apps. Lists scroll on their own: tabs and buttons stay in view. Upgrades never stop on Homebrew's `[y/n]` confirmation.
+- **Homebrew**: outdated packages and one-click upgrades, installed formulae and casks (with each cask's app icon), services, cleanup and `autoremove`. Every package has its own sheet: versions, dependencies, packages that use it, size on disk and Homebrew's caveats. Octopus also detects and repairs a cask stuck on “already an App at…”. A package can be excluded from updates and brought back at any time; apps that update themselves are flagged and left out of “Update all” (tick them to force the update). Uninstalling can also erase the app's data (`--zap`), warns before removing a formula other packages need, and runs `autoremove` afterwards. A **Consistency** tab finds apps updated outside Homebrew (to resync them, or to make Homebrew forget them without touching the app), manually installed apps a cask could manage (to hand over one by one or in batches), and duplicate apps. Lists scroll on their own: tabs and buttons stay in view. Upgrades never stop on Homebrew's `[y/n]` confirmation.
 
 ### 📊 System (Mole)
 
 - **System status**: CPU, memory, disks, network, battery and the most demanding processes, live and charted, with shortcuts to the related tools.
-- **Disk explorer**: a fast native scan of the Mac or a folder, as rings or rectangles you click to drill down; with the largest files, old and large files, development artifacts, and moving to the Trash.
+- **Disk explorer**: a fast native scan of the Mac or a folder, as rings or rectangles you click to drill down; with the largest files, old and large files, development artifacts, and moving to the Trash. The last five folders scanned can be scanned again in one click.
 - **Optimize**: refreshes system caches and services, and runs safe maintenance tasks.
 - **History**: Mole's recent operations and deletions.
 
@@ -91,7 +91,7 @@ Your Mac's health score and its rings (CPU, memory, security, disk, battery), th
 - **SSH keys**: your keys and the agent's (1Password included), the hosts in `~/.ssh/config` with a form editor (inherited options, address checks), known hosts, connection testing, and sending a public key to a host.
 - **Network ports**: which process listens on which port, with its icon and command line; root processes included, with Touch ID.
 - **Network**: addresses, router, DNS and public IP; Wi-Fi (signal, band, channel, standard, link rate); live throughput for each interface; a speed test (macOS's `networkQuality` tool); local network devices, with their names, Bonjour services (printer, AirPlay, Home Assistant…) and vendor; diagnostics (ping, traceroute, DNS lookup, DNS cache flush) and a `hosts` file editor.
-- **Hidden settings**: Finder, screenshot, Dock and maintenance options usually only reachable with `defaults write`.
+- **Hidden settings**: Finder, screenshot, Dock and maintenance options usually only reachable with `defaults write`. The Dock's appearance delay can also be typed in, for example 1000 s when another app replaces it.
 
 ### ⚙️ Mole itself
 
@@ -166,6 +166,14 @@ Octopus checks for a new version at launch, then once a day. A banner announces 
 From a 0.x version (the Swift version), the update to 1.0 installs as usual, and your preferences (theme, language, Homebrew exclusions) carry over.
 
 ## 📝 Changelog
+
+### 1.6.0
+- **Disk explorer**: the last five folders scanned are listed on the start screen, to scan them again in one click or remove them from the list.
+- **Hidden settings**: the Dock's appearance delay has a free input field, beyond the slider's 2 s (1000 s with DockDoor Pro, for example).
+- **Settings**: the page uses two columns when the window is wide enough.
+- **Homebrew**: the excluded packages list scrolls on its own beyond two rows, and its cards show the package name (description on hover).
+- **Homebrew**: when every update is for an app that updates itself, the page explains how to force them.
+- **Homebrew**: **Update selection** leaves pinned packages out.
 
 ### 1.5.1
 - **Homebrew**: an app is no longer offered to Homebrew just because it shares its name with a cask from another publisher.

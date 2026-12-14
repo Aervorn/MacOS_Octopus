@@ -7,5 +7,6 @@ export default defineConfig({
   plugins: [react()],
   clearScreen: false,
   server: { port: 1420, strictPort: true, watch: { ignored: ["**/src-tauri/**", "**/Octopus/**", "**/tauri-poc/**"] } },
-  build: { target: "safari17", outDir: "build/web", emptyOutDir: true },
+  // App de bureau : le code est lu depuis le disque, l'alerte de Vite à 500 Ko (pensée pour le web) ne sert pas
+  build: { target: "safari17", outDir: "build/web", emptyOutDir: true, chunkSizeWarningLimit: 1500 },
 });

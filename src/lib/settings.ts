@@ -1,6 +1,7 @@
 // Préférences de l'interface, gardées dans le stockage local de la fenêtre.
 // (Passeront par tauri-plugin-store avec la migration des préférences Swift, étape 9.)
 
+import { invoke } from "@tauri-apps/api/core";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import i18next, { systemLanguage } from "../i18n";
@@ -20,6 +21,10 @@ type Settings = {
   /** Paquets Homebrew exclus des mises à jour (« cask:mp3tag ») */
   brewExcluded: string[];
   setBrewExcluded: (ids: string[]) => void;
+  /** Derniers dossiers analysés dans « Explorer le disque », du plus récent au plus ancien */
+  recentScans: string[];
+  addRecentScan: (path: string) => void;
+  removeRecentScan: (path: string) => void;
   /** Derniers tests de débit (networkQuality), du plus récent au plus ancien */
   speedTests: SpeedResult[];
   addSpeedTest: (result: SpeedResult) => void;
@@ -58,6 +63,9 @@ export const useSettings = create<Settings>()(
       setCustomExtensions: (customExtensions) => set({ customExtensions }),
       brewExcluded: [],
       setBrewExcluded: (brewExcluded) => set({ brewExcluded }),
+      recentScans: [],
+      addRecentScan: (path) => set((s) => ({ recentScans: [path, ...s.recentScans.filter((p) => p !== path)].slice(0, 5) })),
+      removeRecentScan: (path) => set((s) => ({ recentScans: s.recentScans.filter((p) => p !== path) })),
       speedTests: [],
       addSpeedTest: (result) => set((s) => ({ speedTests: [result, ...s.speedTests].slice(0, 12) })),
       lanNeedsAdmin: false,
@@ -79,7 +87,7 @@ export const useSettings = create<Settings>()(
         return { startupReviewed: next };
       }),
     }),
-    { name: "octopus-settings", partialize: ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, sidebarWidth, toolUsage, dryRunOff, swiftMigrated, startupReviewed }) => ({ theme, language, customExtensions, brewExcluded, speedTests, lanNeedsAdmin, sidebarWidth, toolUsage, dryRunOff, swiftMigrated, startupReviewed }) },
+    { name: "octopus-settings", partialize: ({ theme, language, customExtensions, brewExcluded, recentScans, speedTests, lanNeedsAdmin, sidebarWidth, toolUsage, dryRunOff, swiftMigrated, startupReviewed }) => ({ theme, language, customExtensions, brewExcluded, recentScans, speedTests, lanNeedsAdmin, sidebarWidth, toolUsage, dryRunOff, swiftMigrated, startupReviewed }) },
   ),
 );
 
@@ -125,7 +133,6 @@ type SwiftPrefs = { theme: ThemeChoice | null; language: "fr" | "en" | null; bre
 export async function migrateSwiftPreferences() {
   if (useSettings.getState().swiftMigrated) return;
   try {
-    const { invoke } = await import("@tauri-apps/api/core");
     const prefs = await invoke<SwiftPrefs | null>("swift_preferences");
     if (prefs) {
       useSettings.setState((s) => ({

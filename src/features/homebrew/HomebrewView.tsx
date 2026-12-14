@@ -142,6 +142,8 @@ function UpdatesTab({ status, terminal, reload, setError, running, showInfo }: {
   }, [status, excluded]);
   const allItems = visible.filter((o) => !o.pinned && !updatesItself(o));
   const selfUpdating = visible.filter(updatesItself).length;
+  // Un paquet épinglé reste cochable (pour l'exclure), mais brew refuse de le mettre à jour
+  const selectedUpgradable = [...selected].filter((id) => !visible.some((o) => o.id === id && o.pinned));
   const drift = (id: string): Drift | undefined => status.drifts.find((d) => d.id === id);
   const icons = useIcons([...visible, ...hidden].flatMap((o) => { const p = pkg(o.id); return p?.appPath ? [fileIcon(p.appPath)] : []; }), 22);
   const excludedIcons = useIcons(excluded.flatMap((id) => { const p = pkg(id); return p?.appPath ? [fileIcon(p.appPath)] : []; }), 28);
@@ -174,7 +176,8 @@ function UpdatesTab({ status, terminal, reload, setError, running, showInfo }: {
         {selected.size > 0 && (
           <>
             <button className="button" onClick={() => exclude([...selected])}><Ban size={14} aria-hidden="true" />{selected.size === 1 ? tr("Exclure des mises à jour") : tr("Exclure les {{0}} des mises à jour", selected.size)}</button>
-            <button className="button" disabled={running} onClick={() => terminal("brew upgrade", { action: "upgrade", ids: [...selected] })}>{tr("Mettre à jour la sélection ({{0}})", selected.size)}</button>
+            <button className="button" disabled={running || selectedUpgradable.length === 0} title={selectedUpgradable.length < selected.size ? tr("Les paquets épinglés ne sont pas mis à jour.") : undefined}
+                    onClick={() => terminal("brew upgrade", { action: "upgrade", ids: selectedUpgradable })}>{tr("Mettre à jour la sélection ({{0}})", selectedUpgradable.length)}</button>
           </>
         )}
         <button className="button primary" disabled={running || allItems.length === 0} onClick={upgradeAll}><ArrowUpCircle size={14} aria-hidden="true" />{tr("Tout mettre à jour")}</button>
@@ -224,7 +227,9 @@ function UpdatesTab({ status, terminal, reload, setError, running, showInfo }: {
           </table>
         </div>
       )}
-      {selfUpdating > 0 && <p className="muted small">{tr("Les apps qui se mettent à jour seules ne sont pas incluses : sélectionne-les pour les mettre à jour quand même.")}</p>}
+      {selfUpdating > 0 && <p className="muted small">{selfUpdating === visible.length
+        ? tr("Ces apps se mettent à jour seules : coche-les puis clique sur « Mettre à jour la sélection » pour forcer la MAJ.")
+        : tr("Les apps qui se mettent à jour seules ne sont pas incluses : sélectionne-les pour les mettre à jour quand même.")}</p>}
       {excluded.length > 0 && (
         <section className="excluded-section">
           <div className="group-head">
@@ -237,10 +242,10 @@ function UpdatesTab({ status, terminal, reload, setError, running, showInfo }: {
               const o = hidden.find((x) => x.id === id);
               const img = p?.appPath ? excludedIcons.get(fileIcon(p.appPath)) : null;
               return (
-                <article key={id} className={`excluded-card ${o ? "has-update" : ""}`}>
+                <article key={id} className={`excluded-card ${o ? "has-update" : ""}`} title={p?.description ?? undefined}>
                   {img ? <img src={img} width={28} height={28} alt="" /> : <span className="item-cell-icon big"><PackageIcon size={18} /></span>}
                   <div className="item-cell-text">
-                    <span className="name">{p?.description && p.kind === "cask" ? p.description : id.replace(/^(formula|cask):/, "")}</span>
+                    <span className="name">{p?.name ?? id.replace(/^(formula|cask):/, "")}</span>
                     <span className="muted small mono">{o ? `${o.installed} → ${o.available}` : p ? p.version : tr("Plus installé")}</span>
                   </div>
                   <button className="icon-button bordered" title={tr("Réintégrer aux mises à jour")} aria-label={tr("Réintégrer aux mises à jour")}

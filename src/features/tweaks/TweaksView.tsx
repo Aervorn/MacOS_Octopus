@@ -10,7 +10,7 @@ import { SymbolIcon } from "../../ui/Icon";
 type Kind =
   | { type: "toggle"; default: boolean; inverted: boolean }
   | { type: "choice"; options: [string, string][]; default: string }
-  | { type: "number"; default: number; min: number; max: number; step: number; unit: string }
+  | { type: "number"; default: number; min: number; max: number; step: number; unit: string; input_max: number | null }
   | { type: "folder"; default: string };
 type Tweak = { id: string; title: string; detail: string | null; domain: string; key: string; kind: Kind; relaunch: string | null };
 type Group = { id: string; title: string; symbol: string; tweaks: Tweak[] };
@@ -116,7 +116,20 @@ export function TweaksView() {
                    onChange={(e) => setValues((v) => ({ ...v, [tweak.id]: Number(e.target.value) }))}
                    onPointerUp={(e) => apply(tweak, Number((e.target as HTMLInputElement).value))}
                    onKeyUp={(e) => apply(tweak, Number((e.target as HTMLInputElement).value))} />
-            <span className="mono small">{n.toFixed(1)} {k.unit}</span>
+            {k.input_max === null ? <span className="mono small">{n.toFixed(1)} {k.unit}</span> : (
+              <span className="mono small number-field">
+                {/* La clé recrée le champ quand la valeur change ailleurs (curseur, retour au défaut) */}
+                <input key={n} type="text" inputMode="decimal" className="input" defaultValue={Number(n.toFixed(2))} disabled={disabled} aria-label={tr(tweak.title)}
+                       onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+                       onBlur={(e) => {
+                         const text = e.currentTarget.value.trim().replace(",", ".");
+                         const typed = Number(text);
+                         if (text && typed >= k.min && typed <= k.input_max! && typed !== Number(n.toFixed(2))) apply(tweak, typed);
+                         else e.currentTarget.value = String(Number(n.toFixed(2)));
+                       }} />
+                {k.unit}
+              </span>
+            )}
           </span>
         );
       }

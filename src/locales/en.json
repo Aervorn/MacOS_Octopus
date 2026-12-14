@@ -1,4 +1,5 @@
 {
+  "Dossiers récents": "Recent folders",
   " Environ {{0}} libérés.": " About {{0}} freed.",
   " Touch ID ou ton mot de passe te seront demandés une fois.": " You'll be asked for Touch ID or your password once.",
   ", aucune menace.": ", no threats.",
@@ -598,6 +599,8 @@
   "Lecture du réseau…": "Reading the network…",
   "Lecture du Wi-Fi…": "Reading Wi-Fi…",
   "Les appareils qui ont échangé avec le Mac récemment. « Analyser le réseau » contacte chaque adresse du sous-réseau pour faire apparaître les autres, et écoute les annonces Bonjour pour les nommer (quelques secondes).": "Devices that recently talked to this Mac. “Scan the network” contacts every address on the subnet to reveal the others, and listens to Bonjour announcements to name them (a few seconds).",
+  "Ces apps se mettent à jour seules : coche-les puis clique sur « Mettre à jour la sélection » pour forcer la MAJ.": "These apps update themselves: tick them, then click “Update selection” to force the update.",
+  "Les paquets épinglés ne sont pas mis à jour.": "Pinned packages are not updated.",
   "Les apps qui se mettent à jour seules ne sont pas incluses : sélectionne-les pour les mettre à jour quand même.": "Apps that update themselves are not included: select them to update them anyway.",
   "Les apps téléchargées ne sont plus vérifiées avant leur ouverture.": "Downloaded apps are no longer checked before they open.",
   "Les blocs conditionnels ne se modifient pas ici. Ils sont conservés tels quels.": "Conditional blocks can't be edited here. They're kept as they are.",
