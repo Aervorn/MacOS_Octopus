@@ -71,7 +71,7 @@ Le score de santé du Mac et ses anneaux (processeur, mémoire, sécurité, disq
 - **Alléger les apps universelles** (Mole, Apple Silicon) : retire le code Intel.
 - **Apps par défaut** : quelle app ouvre quel type de fichier ou de lien, et la changer, pour un type ou plusieurs d'un coup. Des extensions peuvent être ajoutées à la liste.
 - **Éléments de démarrage** : LaunchAgents et LaunchDaemons installés par des apps, avec leur signature et leur état ; filtres en un clic (en cours, désactivés, à vérifier), élément vérifié marqué OK pour qu'il ne compte plus dans « à vérifier » (il y revient si son plist change), activation, désactivation et mise à la Corbeille de plusieurs éléments à la fois, affichage du plist. Onglet **Ouverture de session** : les apps ouvertes à l'ouverture de session, celles dont l'app est introuvable signalées, et retrait de la liste en quelques clics.
-- **Homebrew** : paquets à mettre à jour et mise à jour en un clic, formules et casks installés (avec l'icône de l'app de chaque cask), services, nettoyage et `autoremove`. Chaque paquet a sa fiche : versions, dépendances, paquets qui l'utilisent, taille sur le disque et remarques de Homebrew. Octopus détecte et répare aussi un cask bloqué sur « already an App at… ». Un paquet peut être exclu des mises à jour et réintégré à tout moment ; les apps qui se mettent à jour seules sont signalées et laissées de côté par « Tout mettre à jour » (coche-les pour forcer leur mise à jour). La désinstallation peut aussi effacer les données de l'app (`--zap`), prévient avant de retirer une formule dont d'autres paquets ont besoin, et lance `autoremove` ensuite. Un onglet **Cohérence** repère les apps mises à jour sans Homebrew (pour les resynchroniser, ou les faire oublier à Homebrew sans toucher à l'app), les apps installées à la main qu'un cask pourrait gérer (à lui confier une par une ou par lots), et les apps en double. Les mises à jour ne s'arrêtent jamais sur la confirmation `[y/n]` de Homebrew.
+- **Homebrew** : paquets à mettre à jour et mise à jour en un clic, formules et casks installés (avec l'icône de l'app de chaque cask), services, nettoyage et `autoremove`. Chaque paquet a sa fiche : versions, dépendances, paquets qui l'utilisent, taille sur le disque et remarques de Homebrew. Octopus détecte et répare aussi un cask bloqué sur « already an App at… ». Un paquet peut être exclu des mises à jour et réintégré à tout moment ; les apps qui se mettent à jour seules sont signalées et laissées de côté par « Tout mettre à jour » (coche-les pour forcer leur mise à jour). Sélectionne plusieurs paquets d'un coup avec **Maj** + clic, **⌘A** ou la case au-dessus de la liste. La désinstallation peut aussi effacer les données de l'app (`--zap`), prévient avant de retirer une formule dont d'autres paquets ont besoin, et lance `autoremove` ensuite. Un onglet **Cohérence** repère les apps mises à jour sans Homebrew (pour les resynchroniser, ou les faire oublier à Homebrew sans toucher à l'app), les apps installées à la main qu'un cask pourrait gérer (à lui confier une par une ou par lots), et les apps en double. Les mises à jour ne s'arrêtent jamais sur la confirmation `[y/n]` de Homebrew.
 
 ### 📊 Système (Mole)
 
@@ -166,6 +166,11 @@ Octopus vérifie au lancement, puis une fois par jour, si une nouvelle version e
 Depuis une version 0.x (version Swift), la mise à jour vers la 1.0 s'installe comme d'habitude, et tes préférences (thème, langue, exclusions Homebrew) sont reprises.
 
 ## 📝 Historique des versions
+
+### 1.6.1
+- **Homebrew** : sélectionne plusieurs paquets d'un coup dans Mises à jour, Installés et Cohérence : **Maj** + clic pour une plage, **⌘A** pour toute la liste. Mises à jour et Installés ont aussi une case pour tout cocher ou tout décocher.
+- **Homebrew** : la liste des paquets exclus affiche exactement deux rangées, sans couper la troisième.
+- **Homebrew** : la liste des paquets exclus reste en place une fois toutes les mises à jour faites, au lieu de remonter.
 
 ### 1.6.0
 - **Explorer le disque** : les cinq derniers dossiers analysés sont proposés sur l'écran de départ, pour les relancer en un clic ou les retirer de la liste.

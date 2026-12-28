@@ -71,7 +71,7 @@ Your Mac's health score and its rings (CPU, memory, security, disk, battery), th
 - **Slim universal apps** (Mole, Apple Silicon): removes the Intel code.
 - **Default apps**: which app opens which file type or link, and changing it, for one type or several at once. Extensions can be added to the list.
 - **Startup items**: LaunchAgents and LaunchDaemons installed by apps, with their signature and state; one-click filters (running, disabled, to check), marking a checked item OK so it no longer counts as to check (it comes back if its plist changes), enabling, disabling and moving several items to the Trash at once, and showing the plist. **Login items** tab: apps that open at login, with those whose app can't be found flagged, and removal from the list in a few clicks.
-- **Homebrew**: outdated packages and one-click upgrades, installed formulae and casks (with each cask's app icon), services, cleanup and `autoremove`. Every package has its own sheet: versions, dependencies, packages that use it, size on disk and Homebrew's caveats. Octopus also detects and repairs a cask stuck on “already an App at…”. A package can be excluded from updates and brought back at any time; apps that update themselves are flagged and left out of “Update all” (tick them to force the update). Uninstalling can also erase the app's data (`--zap`), warns before removing a formula other packages need, and runs `autoremove` afterwards. A **Consistency** tab finds apps updated outside Homebrew (to resync them, or to make Homebrew forget them without touching the app), manually installed apps a cask could manage (to hand over one by one or in batches), and duplicate apps. Lists scroll on their own: tabs and buttons stay in view. Upgrades never stop on Homebrew's `[y/n]` confirmation.
+- **Homebrew**: outdated packages and one-click upgrades, installed formulae and casks (with each cask's app icon), services, cleanup and `autoremove`. Every package has its own sheet: versions, dependencies, packages that use it, size on disk and Homebrew's caveats. Octopus also detects and repairs a cask stuck on “already an App at…”. A package can be excluded from updates and brought back at any time; apps that update themselves are flagged and left out of “Update all” (tick them to force the update). Select several packages at once with **Shift**-click, **⌘A** or the checkbox above the list. Uninstalling can also erase the app's data (`--zap`), warns before removing a formula other packages need, and runs `autoremove` afterwards. A **Consistency** tab finds apps updated outside Homebrew (to resync them, or to make Homebrew forget them without touching the app), manually installed apps a cask could manage (to hand over one by one or in batches), and duplicate apps. Lists scroll on their own: tabs and buttons stay in view. Upgrades never stop on Homebrew's `[y/n]` confirmation.
 
 ### 📊 System (Mole)
 
@@ -166,6 +166,11 @@ Octopus checks for a new version at launch, then once a day. A banner announces 
 From a 0.x version (the Swift version), the update to 1.0 installs as usual, and your preferences (theme, language, Homebrew exclusions) carry over.
 
 ## 📝 Changelog
+
+### 1.6.1
+- **Homebrew**: select several packages at once in Updates, Installed and Consistency: **Shift**-click for a range, **⌘A** for the whole list. Updates and Installed also get a checkbox to select or deselect everything.
+- **Homebrew**: the excluded packages list shows exactly two rows, without cutting off the third.
+- **Homebrew**: the excluded packages list stays in place once every update is done, instead of moving up.
 
 ### 1.6.0
 - **Disk explorer**: the last five folders scanned are listed on the start screen, to scan them again in one click or remove them from the list.

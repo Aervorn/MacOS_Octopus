@@ -9,9 +9,11 @@ import { useSettings } from "../../lib/settings";
 import { useMonitor } from "../../lib/monitor";
 import { fileIcon, useIcons } from "../../lib/icons";
 import * as fmt from "../../lib/format";
+import { useMultiSelect, withShift } from "../../lib/useMultiSelect";
 import { ConfirmDialog } from "../../ui/ConfirmDialog";
 import { ErrorBanner } from "../../ui/Card";
 import { Modal } from "../../ui/Modal";
+import { SelectAllBox } from "../../ui/SelectAllBox";
 import { PackageInfo } from "./PackageInfo";
 import { brewLaunch, type BrewRequest, type Coherence, type Drift, type Maintenance, type Outdated, type Package, type Status } from "./api";
 
@@ -164,7 +166,7 @@ function UpdatesTab({ status, terminal, reload, setError, running, showInfo }: {
     const plain = hidden.length === 0 && selfUpdating === 0 && !visible.some((o) => o.pinned);
     terminal("brew upgrade", plain ? { action: "upgrade", all: true } : { action: "upgrade", ids: allItems.map((o) => o.id) });
   };
-  const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const { pick, toggleAll, allSelected, someSelected } = useMultiSelect(visible.map((o) => o.id), selected, setSelected);
   const exclude = (ids: string[]) => { setExcluded([...new Set([...excluded, ...ids])]); setSelected(new Set()); };
 
   return (
@@ -191,18 +193,21 @@ function UpdatesTab({ status, terminal, reload, setError, running, showInfo }: {
       ))}
 
       {visible.length === 0 ? (
-        <div className="empty-state ok"><CircleCheck size={28} /><strong>{tr("Tout est à jour")}</strong><p>{tr("D'après la dernière liste téléchargée. « Rechercher les mises à jour » la rafraîchit (brew update).")}</p></div>
+        // Même cadre que le tableau : les exclus restent en place quand la liste se vide
+        <div className="table-wrap scroll empty-frame">
+          <div className="empty-state ok"><CircleCheck size={28} /><strong>{tr("Tout est à jour")}</strong><p>{tr("D'après la dernière liste téléchargée. « Rechercher les mises à jour » la rafraîchit (brew update).")}</p></div>
+        </div>
       ) : (
         <div className="table-wrap scroll">
           <table className="table">
-            <thead><tr><th /><th>{tr("Paquet")}</th><th>{tr("Installée")}</th><th /><th>{tr("Disponible")}</th><th /></tr></thead>
+            <thead><tr><th><SelectAllBox all={allSelected} some={someSelected} onToggle={toggleAll} /></th><th>{tr("Paquet")}</th><th>{tr("Installée")}</th><th /><th>{tr("Disponible")}</th><th /></tr></thead>
             <tbody>
               {visible.map((o) => {
                 const p = pkg(o.id);
                 const d = drift(o.id);
                 return (
-                  <tr key={o.id} className={selected.has(o.id) ? "selected" : ""} onClick={() => toggle(o.id)}>
-                    <td><input type="checkbox" checked={selected.has(o.id)} onChange={() => toggle(o.id)} onClick={(e) => e.stopPropagation()} aria-label={o.name} /></td>
+                  <tr key={o.id} className={selected.has(o.id) ? "selected" : ""} onClick={(e) => pick(o.id, e.shiftKey)}>
+                    <td><input type="checkbox" checked={selected.has(o.id)} onChange={(e) => pick(o.id, withShift(e))} onClick={(e) => e.stopPropagation()} aria-label={o.name} /></td>
                     <td>
                       <div className="item-cell">
                         <PackageThumb icon={p?.appPath ? icons.get(fileIcon(p.appPath)) : null} />
@@ -286,7 +291,7 @@ function InstalledTab({ status, terminal, running, showInfo }: { status: Status;
   const icons = useIcons(filtered.flatMap((p) => (p.appPath ? [fileIcon(p.appPath)] : [])), 22);
   const chosen = status.packages.filter((p) => selected.has(p.id));
   const single = chosen.length === 1 ? chosen[0] : null;
-  const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const { pick, toggleAll, allSelected, someSelected } = useMultiSelect(filtered.map((p) => p.id), selected, setSelected);
   // Les paquets désinstallés sortent de la sélection
   useEffect(() => {
     setSelected((s) => new Set([...s].filter((id) => status.packages.some((p) => p.id === id))));
@@ -318,11 +323,11 @@ function InstalledTab({ status, terminal, running, showInfo }: { status: Status;
       {filtered.length === 0 ? <p className="empty-state">{tr("Aucun résultat")}</p> : (
         <div className="table-wrap scroll">
           <table className="table">
-            <thead><tr><th /><th>{tr("Paquet")}</th><th>Version</th><th>{tr("Installé le")}</th><th /></tr></thead>
+            <thead><tr><th><SelectAllBox all={allSelected} some={someSelected} onToggle={toggleAll} /></th><th>{tr("Paquet")}</th><th>Version</th><th>{tr("Installé le")}</th><th /></tr></thead>
             <tbody>
               {filtered.map((p) => (
-                <tr key={p.id} className={selected.has(p.id) ? "selected" : ""} onClick={() => toggle(p.id)}>
-                  <td><input type="checkbox" checked={selected.has(p.id)} onChange={() => toggle(p.id)} onClick={(e) => e.stopPropagation()} aria-label={p.name} /></td>
+                <tr key={p.id} className={selected.has(p.id) ? "selected" : ""} onClick={(e) => pick(p.id, e.shiftKey)}>
+                  <td><input type="checkbox" checked={selected.has(p.id)} onChange={(e) => pick(p.id, withShift(e))} onClick={(e) => e.stopPropagation()} aria-label={p.name} /></td>
                   <td>
                     <div className="item-cell wide">
                       <PackageThumb icon={p.appPath ? icons.get(fileIcon(p.appPath)) : null} />
@@ -412,7 +417,7 @@ function CoherenceTab({ status, terminal, reload, setError, setMessage, running,
   const adoptable = coherence?.adoptable ?? [];
   const matching = adoptable.filter((a) => a.versionMatches);
   const differing = adoptable.filter((a) => !a.versionMatches);
-  const togglePick = (path: string) => setPicked((s) => { const n = new Set(s); if (n.has(path)) n.delete(path); else n.add(path); return n; });
+  const { pick, toggleAll, allSelected, someSelected } = useMultiSelect(adoptable.map((a) => a.path), picked, setPicked);
   /** Adopte ou remplace plusieurs apps ; un remplacement retélécharge l'app : confirmation d'abord. */
   const handle = (paths: string[]) => {
     if (paths.some((p) => differing.some((a) => a.path === p))) { setReplacing(paths); return; }
@@ -469,7 +474,7 @@ function CoherenceTab({ status, terminal, reload, setError, setMessage, running,
         {adoptable.length > 0 && (
           <div className="toolbar wrap">
             <label className="toggle">
-              <input type="checkbox" checked={picked.size === adoptable.length} onChange={(e) => setPicked(e.target.checked ? new Set(adoptable.map((a) => a.path)) : new Set())} />
+              <SelectAllBox all={allSelected} some={someSelected} onToggle={toggleAll} />
               <span>{picked.size ? tr("{{0}} sélectionnées", picked.size) : tr("Tout sélectionner")}</span>
             </label>
             <span className="grow" />
@@ -480,8 +485,8 @@ function CoherenceTab({ status, terminal, reload, setError, setMessage, running,
         )}
         {coherence && coherence.adoptable.length > 0 && (
           <div className="coherence-list">{coherence.adoptable.map((a) => (
-            <div key={a.path} className={`coherence-row ${picked.has(a.path) ? "selected" : ""}`} onClick={() => togglePick(a.path)}>
-              <input type="checkbox" checked={picked.has(a.path)} onChange={() => togglePick(a.path)} onClick={(e) => e.stopPropagation()} aria-label={a.name} />
+            <div key={a.path} className={`coherence-row ${picked.has(a.path) ? "selected" : ""}`} onClick={(e) => pick(a.path, e.shiftKey)}>
+              <input type="checkbox" checked={picked.has(a.path)} onChange={(e) => pick(a.path, withShift(e))} onClick={(e) => e.stopPropagation()} aria-label={a.name} />
               {icon(a.path)}
               <div className="item-cell-text"><span className="name">{a.name.replace(/\.app$/, "")}</span>
                 <span className="muted small">{a.versionMatches ? tr("Cask « {{0}} » · version {{1}}", a.cask, a.version) : tr("Cask « {{0}} » · sur le Mac : {{1}} · cask : {{2}}", a.cask, a.version, a.caskVersion)}</span></div>
